@@ -1,35 +1,66 @@
 # Instagram Planner
 
-Planificador de Instagram que corre en tu computadora: calendario, borradores, programación y creación de contenido (carruseles, reels, historias) para tu negocio. Un asistente de preguntas lo deja configurado a tu medida.
+Una aplicación para organizar el Instagram de tu negocio desde tu computadora: ideas, diseños, textos, calendario y publicación. La manejás conversando con tu asistente de IA.
 
-## Para empezar (sin terminal)
-1. Hacé doble clic en `Instalar.command` (Mac) o `Instalar.bat` (Windows): baja el instalador y lo abre.
-2. Instalá y abrí **Instagram Planner** como cualquier otra aplicación.
-3. El asistente te hace unas preguntas sobre tu negocio y listo. Guía completa: `docs/ayuda/instalar-y-abrir.md`.
+## Instalarlo
 
-> Un post sale a su hora solo si la computadora está prendida. Si cerraste la app, se abre sola en segundo plano para publicarlo.
+No hace falta saber programar. Lo instala tu asistente por vos.
 
-## Con tu agente
-Pasale a tu agente el link de este repositorio y pedile que lo instale: sigue `AGENTS.md`. O a mano:
+**Necesitás** un asistente que pueda instalar programas en tu computadora, como Claude Code o Codex.
+
+**Copiá este mensaje y pegáselo:**
+
+```
+Instalá Instagram Planner desde https://github.com/franscottadev/p-instagram-planner siguiendo el archivo AGENTS.md. No sé programar: explicame cada paso en palabras simples y avisame cuando tenga que hacer algo yo.
+```
+
+Cuando termine:
+
+1. Cerrá tu asistente y volvé a abrirlo.
+2. Abrí Instagram Planner (si no sabés cómo, pedíselo).
+3. Contestá las preguntas sobre tu negocio: nombre, qué vendés, cómo querés sonar.
+
+Si algo falla, copiale el error a tu asistente.
+
+## Usarlo
+
+Hablale como a una persona y nombrá el planner, así usa tu marca y tus reglas:
+
+- «Planificá la semana en el planner.»
+- «Armá un carrusel en el planner con 5 consejos para mis clientes.»
+- «Escribime en el planner el guion de un reel sobre cómo trabajamos.»
+- «Hacé en el planner una historia avisando el horario de hoy.»
+
+**Vos tenés la última palabra.** Lo que el asistente propone guardar o programar aparece en la pantalla **Pendientes**. Ahí lo aceptás o lo rechazás.
+
+## Publicar en Instagram
+
+Podés crear y ordenar publicaciones sin conectar nada. Para que salgan solas necesitás:
+
+- Una cuenta de Instagram profesional (de empresa o de creador).
+- Conectar dos servicios, Composio y Cloudinary, desde **Configuración**. La app te guía paso a paso. Las claves las cargás vos en la app: no se las pases al asistente.
+- Prender la publicación en **Configuración** (viene apagada).
+
+Un post programado sale solo si la computadora está prendida a esa hora.
+
+## Ayuda
+
+Dentro de la app, en la sección **Ayuda**, o en [`docs/ayuda/`](docs/ayuda/).
+
+---
+
+## Para quien desarrolla
+
 ```
 npm install
-npm run setup      # compila la interfaz y conecta Claude Code, Claude Desktop y Codex
+npm run setup      # compila la interfaz y conecta el MCP en los agentes que encuentre
 npm run desktop    # abre la app
-```
-La app no incluye IA: tu agente usa sus herramientas por MCP (marca, reglas, plantillas HTML, calendario, catálogo, fotos y videos). Guardar un borrador o programar queda en **Pendientes** hasta que lo aceptes; nunca publica solo.
-
-## Para desarrollar o armar los instaladores
-```
 npm test && npm run typecheck
 npm run dist       # instalador para tu sistema, en release/
 ```
-Los instaladores de Mac y Windows los arma `.github/workflows/release.yml` al subir una etiqueta `v*`. Antes de repartir `Instalar.*`, poné en el archivo el repositorio donde se publican (`REPO`).
 
-## Ayuda
-Guías paso a paso de cada servicio externo en `docs/ayuda/` (también dentro de la app, sección Ayuda).
+Detalles en [`CLAUDE.md`](CLAUDE.md). Los instaladores de Mac y Windows los arma `.github/workflows/release.yml` al subir una etiqueta `v*`; todavía no hay ninguno publicado.
 
 ## Licencias
-- Skills `ig-*`: MIT, de github.com/Jakeschincariol/instagram-agent-skill (ver `.claude/skills/LICENSE-instagram-agent-skill`).
 
-Estado: v0 en construcción (ver `CLAUDE.md`).
-# p-instagram-planner
+Las guías de contenido (`agent-skills/` y `.claude/skills/ig-*`) incluyen material adaptado de [instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill), licencia MIT.
