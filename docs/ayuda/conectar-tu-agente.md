@@ -14,6 +14,19 @@ Detecta los que tengas instalados y los configura (guarda una copia del archivo 
 ## A mano
 En la app: **Configuración > Conectar tu agente**. Ahí copiás el comando para Claude Code o la configuración en JSON para otros clientes.
 
+## Creá un proyecto para tu Instagram (recomendado)
+Así no tenés que nombrar el planner en cada pedido. Copiá este texto:
+
+```
+Todo lo que te pida sobre Instagram (posts, carruseles, reels, historias, textos o calendario) hacelo con Instagram Planner. Empezá llamando get_brand y, antes de crear una pieza, pedí su guía con get_guide.
+```
+
+- **Claude, Chat o Cowork:** creá un proyecto nuevo y pegá el texto en sus instrucciones.
+- **Claude, Code:** pedile «creá una carpeta Mi Instagram con un archivo CLAUDE.md que tenga este texto» y después abrí esa carpeta.
+- **ChatGPT / Codex:** lo mismo, con un archivo AGENTS.md.
+
+Trabajá siempre dentro de ese proyecto. Fuera de él, nombrá el planner en el pedido.
+
 ## Cómo se usa
 Pedile cosas como:
 - «Planificá mi semana de Instagram.»

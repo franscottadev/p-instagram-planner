@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { APP_DIR, plannerHome } from "../mcp/client.ts";
 import { agentSetup } from "../server/agent-setup.ts";
 import { addCodexServer, addJsonServer } from "./mcp-config.ts";
+import { PROJECT_TEXT } from "../core/mcp/brief.ts";
 
 // npm run setup (after the build): registers the planner's MCP server in the agents found on this computer.
 // `npm run setup -- --print` only shows the configuration.
@@ -41,4 +42,11 @@ if (existsSync(desktopDir)) attempt("Claude Desktop", () => edit(join(desktopDir
 if (existsSync(join(home, ".codex"))) attempt("Codex", () => edit(join(home, ".codex", "config.toml"), (t) => addCodexServer(t, NAME, setup)));
 
 console.log(done.length ? `Listo: configurado en ${done.join(", ")}. Cerrá y abrí tu agente.` : "No encontré Claude Code, Claude Desktop ni Codex.");
+console.log(`
+Recomendado: creá en tu agente un proyecto solo para tu Instagram, así no hace falta nombrar el planner en cada pedido.
+- Claude (Chat o Cowork): un proyecto nuevo, con este texto en sus instrucciones.
+- Claude (Code) o ChatGPT/Codex: una carpeta nueva, por ejemplo «Mi Instagram», con este texto en un archivo CLAUDE.md (Claude) o AGENTS.md (ChatGPT/Codex).
+  No uses la carpeta del planner.
+
+${PROJECT_TEXT}`);
 console.log(`\nPara otro cliente MCP, usá esta configuración:\n${json}`);

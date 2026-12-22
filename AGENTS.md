@@ -9,6 +9,7 @@ La persona te pasó este repositorio para usar el planner. Instalalo y conectalo
 5. Pedile a la persona que reinicie el agente y abrí la app: `npm run desktop`.
 6. Ya conectado: llamá `get_brand`. Si el negocio no está configurado, `setup_business` (preguntale a la persona, no inventes) o el asistente de la app.
 7. Las conexiones (Composio para Instagram, Cloudinary para archivos) las carga la persona en la app, pantalla Configuración. **Nunca pidas ni escribas claves.** La publicación real queda apagada hasta que la persona la prenda.
+8. Recomendale crear un proyecto solo para su Instagram y ofrecé prepararlo, como explica «Creá un proyecto para tu Instagram» en `docs/ayuda/conectar-tu-agente.md`. Nunca dentro de la carpeta de este repositorio.
 
 Problemas: `npm run doctor`, y `server.log` en la carpeta de datos.
 

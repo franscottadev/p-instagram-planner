@@ -6,7 +6,7 @@ Una aplicación para organizar el Instagram de tu negocio desde tu computadora: 
 
 No hace falta saber programar. Lo instala tu asistente por vos.
 
-**Necesitás** un asistente que pueda instalar programas en tu computadora, como Claude Code o Codex.
+**Necesitás** la aplicación de escritorio de un asistente que pueda instalar programas en tu computadora: Claude (pestaña Code) o ChatGPT/Codex.
 
 **Copiá este mensaje y pegáselo:**
 
@@ -22,14 +22,27 @@ Cuando termine:
 
 Si algo falla, copiale el error a tu asistente.
 
+## Creá un proyecto para tu Instagram (recomendado)
+Así no tenés que nombrar el planner en cada pedido. Copiá este texto:
+
+```
+Todo lo que te pida sobre Instagram (posts, carruseles, reels, historias, textos o calendario) hacelo con Instagram Planner. Empezá llamando get_brand y, antes de crear una pieza, pedí su guía con get_guide.
+```
+
+- **Claude, Chat o Cowork:** creá un proyecto nuevo y pegá el texto en sus instrucciones.
+- **Claude, Code:** pedile «creá una carpeta Mi Instagram con un archivo CLAUDE.md que tenga este texto» y después abrí esa carpeta.
+- **ChatGPT / Codex:** lo mismo, con un archivo AGENTS.md.
+
+Trabajá siempre dentro de ese proyecto. Fuera de él, nombrá el planner en el pedido.
+
 ## Usarlo
 
-Hablale como a una persona y nombrá el planner, así usa tu marca y tus reglas:
+Hablale como a una persona:
 
-- «Planificá la semana en el planner.»
-- «Armá un carrusel en el planner con 5 consejos para mis clientes.»
-- «Escribime en el planner el guion de un reel sobre cómo trabajamos.»
-- «Hacé en el planner una historia avisando el horario de hoy.»
+- «Planificá la semana.»
+- «Armá un carrusel con 5 consejos para mis clientes.»
+- «Escribime el guion de un reel sobre cómo trabajamos.»
+- «Hacé una historia avisando el horario de hoy.»
 
 **Vos tenés la última palabra.** Lo que el asistente propone guardar o programar aparece en la pantalla **Pendientes**. Ahí lo aceptás o lo rechazás.
 

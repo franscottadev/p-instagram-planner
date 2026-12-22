@@ -7,6 +7,9 @@ Antes de crear contenido llamá get_brand (negocio, voz, reglas, fecha de hoy, p
 Nada se publica desde acá: create_draft, schedule_post, unschedule_post, borrar y reemplazar solo PROPONEN; la persona acepta cada tarjeta en la app, pantalla «Pendientes». No digas que algo quedó guardado o programado hasta verlo en proposal_status.
 No llames a la API local de la app para saltear esa aprobación.`;
 
+/** What the person pastes into the project they create in their agent, so they do not have to name the planner each time. */
+export const PROJECT_TEXT = "Todo lo que te pida sobre Instagram (posts, carruseles, reels, historias, textos o calendario) hacelo con Instagram Planner. Empezá llamando get_brand y, antes de crear una pieza, pedí su guía con get_guide.";
+
 export type BriefInput = {
   config: PlannerConfig;
   configured: boolean;
