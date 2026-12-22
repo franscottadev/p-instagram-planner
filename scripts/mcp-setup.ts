@@ -1,0 +1,44 @@
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { APP_DIR, plannerHome } from "../mcp/client.ts";
+import { agentSetup } from "../server/agent-setup.ts";
+import { addCodexServer, addJsonServer } from "./mcp-config.ts";
+
+// npm run setup (after the build): registers the planner's MCP server in the agents found on this computer.
+// `npm run setup -- --print` only shows the configuration.
+const NAME = "instagram-planner";
+const setup = agentSetup(APP_DIR, plannerHome());
+if (!setup) throw new Error("Falta instalar las dependencias: corré «npm install».");
+const json = JSON.stringify({ mcpServers: { [NAME]: setup } }, null, 2);
+if (process.argv.includes("--print")) { console.log(json); process.exit(0); }
+
+const home = homedir();
+const done: string[] = [];
+const has = (cmd: string): boolean => { try { execFileSync(cmd, ["--version"], { stdio: "ignore", shell: process.platform === "win32" }); return true; } catch { return false; } };
+
+function edit(file: string, change: (text: string) => string): void {
+  const before = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const after = change(before);
+  if (before) copyFileSync(file, `${file}.antes-de-planner`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, after);
+}
+
+function attempt(name: string, fn: () => void): void {
+  try { fn(); done.push(name); } catch (e) { console.log(`?? ${name}: no se pudo configurar (${(e as Error).message.split("\n")[0]})`); }
+}
+
+if (has("claude")) attempt("Claude Code", () => {
+  const run = (args: string[]) => execFileSync("claude", args, { stdio: "pipe", shell: process.platform === "win32" });
+  try { run(["mcp", "remove", NAME, "--scope", "user"]); } catch { /* it was not there */ }
+  run(["mcp", "add", NAME, "--scope", "user", ...Object.entries(setup.env).flatMap(([k, v]) => ["-e", `${k}=${v}`]), "--", setup.command, ...setup.args]);
+});
+
+const desktopDir = process.platform === "darwin" ? join(home, "Library", "Application Support", "Claude") : process.platform === "win32" ? join(process.env.APPDATA ?? join(home, "AppData", "Roaming"), "Claude") : join(home, ".config", "Claude");
+if (existsSync(desktopDir)) attempt("Claude Desktop", () => edit(join(desktopDir, "claude_desktop_config.json"), (t) => addJsonServer(t, NAME, setup)));
+if (existsSync(join(home, ".codex"))) attempt("Codex", () => edit(join(home, ".codex", "config.toml"), (t) => addCodexServer(t, NAME, setup)));
+
+console.log(done.length ? `Listo: configurado en ${done.join(", ")}. Cerrá y abrí tu agente.` : "No encontré Claude Code, Claude Desktop ni Codex.");
+console.log(`\nPara otro cliente MCP, usá esta configuración:\n${json}`);

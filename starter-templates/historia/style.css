@@ -1,0 +1,5 @@
+body { background: var(--color-primary); color: var(--color-background); }
+main { position: absolute; top: 250px; bottom: 340px; left: 90px; right: 90px; display: flex; flex-direction: column; justify-content: center; gap: 48px; text-align: center; }
+h1 { font-size: 104px; line-height: 1.08; }
+p { font-size: 48px; line-height: 1.4; }
+span { font-size: 34px; opacity: .85; }

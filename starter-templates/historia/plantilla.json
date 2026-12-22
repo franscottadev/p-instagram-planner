@@ -1,0 +1,9 @@
+{
+  "name": "Historia",
+  "description": "Historia 9:16 con título y texto corto, dentro de la zona segura.",
+  "format": "story",
+  "fields": {
+    "titulo": { "type": "text", "required": true, "maxLength": 60 },
+    "texto": { "type": "text", "maxLength": 160 }
+  }
+}

@@ -1,0 +1,45 @@
+:root { --bg:#fafaf9; --ink:#1c1917; --mute:#78716c; --line:#e7e5e4; --card:#fff; --brand:#4f46e5; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); }
+header.top { display:flex; gap:4px; align-items:center; padding:10px 20px; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+header.top b { margin-right:16px; }
+header.top a { padding:6px 12px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:14px; }
+header.top a.on { background:var(--ink); color:#fff; }
+main { max-width:1000px; margin:0 auto; padding:20px; }
+h1 { font-size:22px; margin:0 0 14px; } h2 { font-size:17px; margin:22px 0 8px; } h3 { font-size:15px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grow { flex:1; min-width:0; }
+.mute { color:var(--mute); font-size:13px; }
+button, .btn { font:inherit; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; color:var(--ink); text-decoration:none; }
+button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+button.danger { color:var(--bad); }
+button:disabled { opacity:.5; cursor:default; }
+input, select, textarea { font:inherit; font-size:14px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; width:100%; }
+textarea { min-height:110px; resize:vertical; }
+label { display:block; font-size:13px; color:var(--mute); margin:10px 0 4px; }
+.banner { padding:10px 14px; border-radius:10px; margin-bottom:12px; font-size:14px; }
+.banner.warn { background:#fef3c7; color:#78350f; } .banner.bad { background:#fee2e2; color:#7f1d1d; } .banner.ok { background:#dcfce7; color:#14532d; }
+.tabs { display:flex; gap:4px; margin-bottom:12px; }
+.tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+.dot { width:9px; height:9px; border-radius:50%; display:inline-block; background:var(--mute); }
+.dot.ok { background:var(--ok); } .dot.bad { background:var(--bad); }
+.pill { font-size:12px; padding:2px 8px; border-radius:20px; background:var(--line); }
+.pill.published { background:#dcfce7; } .pill.failed { background:#fee2e2; } .pill.scheduled { background:#e0e7ff; }
+.cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal .head { font-size:12px; color:var(--mute); text-align:center; }
+.cal .cell { min-height:84px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px; font-size:12px; overflow:hidden; }
+.cal .cell.off { opacity:.45; } .cal .cell.today { border-color:var(--brand); }
+.cal .chip { display:block; margin-top:3px; padding:2px 5px; border-radius:5px; background:#e0e7ff; color:var(--ink); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cal .chip.published { background:#dcfce7; } .cal .chip.failed { background:#fee2e2; } .cal .chip.draft { background:var(--line); }
+.thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.thumbs img, .thumbs video { width:90px; height:112px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+.md h1 { font-size:22px; } .md code { background:var(--line); padding:1px 5px; border-radius:4px; font-size:13px; }
+.md table { border-collapse:collapse; } .md td, .md th { border:1px solid var(--line); padding:5px 9px; text-align:left; font-size:14px; }
+.md blockquote { margin:8px 0; padding:6px 12px; border-left:3px solid var(--brand); background:#eef2ff; }
+.err { color:var(--bad); font-size:13px; margin-top:6px; }
+
+header.top .quit { margin-left:auto; }
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; z-index:20; }
+.dialog { max-width:420px; margin:0; }
+.dialog .row { justify-content:flex-end; margin-top:12px; }

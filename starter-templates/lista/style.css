@@ -1,0 +1,6 @@
+body { padding: 110px 90px; }
+h1 { font-size: 72px; line-height: 1.1; color: var(--color-primary); margin-bottom: 64px; }
+ol { list-style: none; counter-reset: n; }
+li { counter-increment: n; display: flex; gap: 32px; font-size: 40px; line-height: 1.35; margin-bottom: 40px; }
+li::before { content: counter(n); flex: 0 0 64px; height: 64px; border-radius: 50%; background: var(--color-accent); color: var(--color-background); font-weight: 700; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+footer { position: absolute; left: 90px; right: 90px; bottom: 70px; display: flex; justify-content: space-between; font-size: 30px; }

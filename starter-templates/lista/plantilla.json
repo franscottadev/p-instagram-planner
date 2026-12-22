@@ -1,0 +1,9 @@
+{
+  "name": "Lista",
+  "description": "Título y hasta 5 puntos numerados. Slide interior de carrusel.",
+  "format": "post",
+  "fields": {
+    "titulo": { "type": "text", "required": true, "maxLength": 60 },
+    "puntos": { "type": "list", "required": true, "maxItems": 5, "maxLength": 80 }
+  }
+}

@@ -1,0 +1,27 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+out/
+media/
+.DS_Store
+*.log
+*.db
+*.db-*
+runtime.json
+graphify-out/
+config/*.local.*
+# Build output
+ui/dist/
+build/render-bundle/
+release/
+# The person's data when the app runs from the project folder
+/config/
+/series/
+/disenos/
+/plantillas/
+/skills/
+/notas/
+/assets/
+/cache/

@@ -1,0 +1,34 @@
+# Unsigned for now (macOS Gatekeeper / Windows SmartScreen will warn: see docs/ayuda/instalar-y-abrir.md).
+# asar is off on purpose: Node only strips TypeScript types from plain files, and the app runs its .ts sources directly.
+appId: com.instagram-planner.app
+productName: Instagram Planner
+asar: false
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/**
+  - server/**
+  - core/**
+  - adapters/**
+  - scripts/init.ts
+  - docs/ayuda/**
+  - agent-skills/**
+  - starter-templates/**
+  - mcp/**
+  - ui/dist/**
+  - package.json
+  - "!**/*.test.ts"
+mac:
+  artifactName: Instagram-Planner-${version}-mac-${arch}.${ext}
+  category: public.app-category.productivity
+  identity: null
+  target:
+    - dmg
+win:
+  artifactName: Instagram-Planner-${version}-win-${arch}.${ext}
+  target:
+    - nsis
+nsis:
+  oneClick: true
+  perMachine: false

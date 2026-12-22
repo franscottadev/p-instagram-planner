@@ -1,0 +1,17 @@
+# Plantillas: crear y ajustar el look de los posts
+
+Las plantillas son HTML + CSS que se guardan y se reutilizan. El diseño se decide con la persona.
+
+## Pasos
+1. Mirá lo que hay (`template_list`) y los colores, tipografía y logo (`config/brand.json`).
+2. Preguntá una cosa a la vez: qué tipo de post, qué estilo, si hay fotos propias (traelas con `import_media`), referencias.
+3. Proponé el diseño en palabras y guardalo con `template_save`. Mirá la muestra que devuelve.
+4. Ajustá hasta que la persona diga que le gusta. Para cambios chicos usá `fs_edit` sobre `style.css` y volvé a renderizar.
+5. Para un post real usá `template_render`; un carrusel puede mezclar plantillas del mismo formato (tapa, interiores, cierre).
+
+## Criterio
+- Se lee en un celular: títulos de 70 px o más, texto de 36 px o más, márgenes de 80 px o más.
+- Una idea por slide. Contraste alto. Usá las variables de marca en vez de colores fijos.
+- Poné `maxLength` y `maxItems` para que ningún texto rompa el diseño.
+- En historias dejá libres 250 px arriba y 340 px abajo.
+- Si `template_render` avisa que algo se sale o queda cortado, corregilo antes de mostrarlo.

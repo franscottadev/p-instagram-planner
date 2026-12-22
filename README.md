@@ -9,31 +9,27 @@ Planificador de Instagram que corre en tu computadora: calendario, borradores, p
 
 > Un post sale a su hora solo si la computadora está prendida. Si cerraste la app, se abre sola en segundo plano para publicarlo.
 
-## Para desarrollar o armar los instaladores
-```
-npm run desktop     # la app de escritorio desde el código (Electron)
-npm run dist        # instalador para tu sistema, en release/ (baja el Chrome de Remotion e incluye todo)
-```
-Los instaladores de Mac y Windows los arma `.github/workflows/release.yml` al subir una etiqueta `v*`. Antes de repartir `Instalar.*`, poné en el archivo el repositorio donde se publican (`REPO`).
-
-## Asistente de IA
-Un chat dentro de la app que planifica, escribe y arma publicaciones con **tu propia IA** (Anthropic, OpenAI, Gemini, OpenRouter o un modelo local). Trabaja sobre una carpeta de tu computadora, propone y espera tu clic: nunca publica solo. Ver la guía «Usar el asistente» dentro de la app.
-
-## Con terminal y tu agente (sin la app de escritorio)
+## Con tu agente
+Pasale a tu agente el link de este repositorio y pedile que lo instale: sigue `AGENTS.md`. O a mano:
 ```
 npm install
-npm run doctor     # revisa que todo esté listo
-npm run init       # asistente por terminal (o la skill /planner-init)
-npm run posts -- list   # ver y manejar posts desde la terminal
-npm start          # http://127.0.0.1:4358
+npm run setup      # compila la interfaz y conecta Claude Code, Claude Desktop y Codex
+npm run desktop    # abre la app
 ```
+La app no incluye IA: tu agente usa sus herramientas por MCP (marca, reglas, plantillas HTML, calendario, catálogo, fotos y videos). Guardar un borrador o programar queda en **Pendientes** hasta que lo aceptes; nunca publica solo.
+
+## Para desarrollar o armar los instaladores
+```
+npm test && npm run typecheck
+npm run dist       # instalador para tu sistema, en release/
+```
+Los instaladores de Mac y Windows los arma `.github/workflows/release.yml` al subir una etiqueta `v*`. Antes de repartir `Instalar.*`, poné en el archivo el repositorio donde se publican (`REPO`).
 
 ## Ayuda
 Guías paso a paso de cada servicio externo en `docs/ayuda/` (también dentro de la app, sección Ayuda).
 
 ## Licencias
 - Skills `ig-*`: MIT, de github.com/Jakeschincariol/instagram-agent-skill (ver `.claude/skills/LICENSE-instagram-agent-skill`).
-- Remotion (render de imágenes y videos) es gratis hasta 3 empleados; por encima se necesita licencia comercial.
 
 Estado: v0 en construcción (ver `CLAUDE.md`).
 # p-instagram-planner

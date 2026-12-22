@@ -1,0 +1,11 @@
+{
+  "name": "Portada",
+  "description": "Título grande con rótulo y bajada. Sirve como post suelto, tapa o cierre de carrusel.",
+  "format": "post",
+  "fields": {
+    "rotulo": { "type": "text", "maxLength": 30, "description": "Etiqueta corta arriba del título" },
+    "titulo": { "type": "text", "required": true, "maxLength": 70 },
+    "bajada": { "type": "text", "maxLength": 140 },
+    "foto": { "type": "image", "description": "Foto de fondo (opcional)" }
+  }
+}
