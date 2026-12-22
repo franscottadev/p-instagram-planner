@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npx electron-builder --config build/electron-builder.yml ${{ matrix.target }} --publish never
+      - run: npx --yes electron-builder@26.18.0 --config build/electron-builder.yml ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
