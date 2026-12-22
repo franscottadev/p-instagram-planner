@@ -4,6 +4,8 @@ import { makeTools, type ToolDeps } from "./tools.ts";
 import type { Workspace } from "./workspace.ts";
 import type { Renderer } from "../renderer.ts";
 import * as store from "./store.ts";
+import type { Check, UpdateResult } from "../update.ts";
+import { mountGallery } from "./gallery.ts";
 import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { validateInput } from "../../core/mcp/validate.ts";
 import { copyReport } from "../../core/mcp/copy-check.ts";
@@ -21,10 +23,14 @@ export type McpCtx = {
   ws: Workspace;
   loadCatalog: ToolDeps["loadCatalog"];
   renderer: Renderer | null;
+  /** Where the template previews are cached. */
+  previewDir: string;
   /** How an agent on this computer starts the MCP server. */
   setup?: { command: string; args: string[]; env: Record<string, string> };
   /** Brings the app window to the pending cards. */
   showPending?(): void;
+  /** Desktop app only: updating closes the app and opens it again. */
+  update?: { check(): Promise<Check>; start(): void; last(): UpdateResult | null };
 };
 
 const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".mov": "video/quicktime", ".json": "application/json", ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".html": "text/plain; charset=utf-8", ".css": "text/plain; charset=utf-8" };
@@ -33,7 +39,7 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
   const m = ctx.mcp!;
   const now = () => ctx.now?.() ?? new Date();
   const deps = (): ToolDeps => ({
-    db: ctx.db, ws: m.ws, now, isConfigured: ctx.isConfigured, readConfig: ctx.readConfig, writeFiles: ctx.writeFiles, loadCatalog: m.loadCatalog, renderer: m.renderer,
+    db: ctx.db, ws: m.ws, now, isConfigured: ctx.isConfigured, readConfig: ctx.readConfig, writeFiles: ctx.writeFiles, loadCatalog: m.loadCatalog, renderer: m.renderer, update: m.update,
     connections: () => { const s = servicesStatus(); return { instagram: !!s.find((x) => x.id === "instagram")?.configured, media: !!s.find((x) => x.id === "media")?.configured, publishing: publishEnabled() }; },
   });
 
@@ -56,10 +62,12 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
     }
   });
 
+  mountGallery(app, { ws: m.ws, readConfig: ctx.readConfig, renderer: m.renderer, previewDir: m.previewDir });
+
   app.get("/api/agent-setup", (c) => c.json(m.setup ?? null));
 
   // ---- cards: the only way the agent's proposals take effect ----
-  app.get("/api/pending", (c) => c.json({ proposals: store.recentProposals(ctx.db), changes: store.recentChanges(ctx.db) }));
+  app.get("/api/pending", (c) => c.json({ proposals: store.recentProposals(ctx.db), changes: store.recentChanges(ctx.db), update: m.update?.last() ?? null }));
 
   app.post("/api/proposals/:id/accept", async (c) => {
     const prop = store.getProposal(ctx.db, c.req.param("id"));
@@ -137,6 +145,14 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
           changed(r.existed ? "edit" : "create", r.rel, r.snapshot);
         }
         return done({ path: Object.keys(files)[0] });
+      }
+      case "update_app": {
+        if (!m.update) return fail(422, "Desde acá no se puede actualizar: cerrá la app y corré «npm run update».");
+        const check = await m.update.check();
+        if ("error" in check) return fail(422, check.error);
+        const res = done({}); // saved before the app closes
+        m.update.start();
+        return res;
       }
       case "setup_business": {
         ctx.writeFiles(pl.files as Record<string, string>);

@@ -24,8 +24,11 @@ Plan: `/Users/fran/.claude/plans/quiero-crear-una-especie-abundant-finch-of-b353
 - No tool publishes. `create_draft`, `schedule_post`, `unschedule_post`, `fs_delete`, `fs_move`, overwriting files/templates and re-running setup are cards (`ui/pages/Pending.tsx`); only `/api/proposals/:id/accept` acts, re-applying the content rules. Changes to files keep a snapshot (Undo).
 - Working folder areas: `config series plantillas skills notas assets out`; `.html`/`.css` writable only in `plantillas/`. Keys are never read or written by tools.
 - Templates (`core/template.ts`): manifest + HTML + CSS, filled by the app into one self-contained page (CSP, no scripts, only Google Fonts), screenshot by `electron/render-html.ts`. Set the device metrics only after the page loaded (before it, Electron segfaults). Rendering needs the desktop app.
+- Gallery (`server/mcp/gallery.ts`, `ui/pages/Templates.tsx`): previews are real renders cached in `data/previews/` by a hash of the built page. `server/mcp/templates.ts` is the one place that loads, checks and builds a template; `sample` in the manifest is the example text. `ui/components/PostPreview.tsx` is the Instagram mock used in Pendientes and the editor.
 - Video is produced outside (the agent's tools) and imported; `core/video.ts` reads duration and size from the MP4.
 - The `ai_threads/ai_proposals/ai_changes` tables are reused (a thread = one agent session); `ai_messages/ai_usage` are unused.
+
+- Updates (`server/update.ts`, `scripts/update.ts`, `npm run update`): git installs only. Daily check → banner in the app (the agent does not announce it); `update_app` or the banner button start a separate Node process that waits for the app to close, backs up, fast-forwards, installs, builds and rolls back on failure. `update.lock` keeps the bridge from reopening the app meanwhile. That process imports Node built-ins only.
 
 ## Rutas, Salir y autoapagado (E1 de la versión instalable)
 - `server/paths.ts` es la única fuente de rutas: `APP_DIR` (código y recursos de solo lectura: `ui/dist`, `docs/`, `agent-skills/`, `starter-templates/`) y `HOME_DIR` (datos de la persona: `data/`, `config/`, `.env`). Por defecto son la carpeta del proyecto; `PLANNER_HOME` / `PLANNER_APP_DIR` las mueven (la app de escritorio las apunta a la carpeta de datos del sistema). Las imágenes generadas van a `out/<id>/`.

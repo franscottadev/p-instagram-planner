@@ -18,7 +18,7 @@ Las historias son para quienes ya siguen la cuenta: cercanía, no alcance.
 ## Cómo se arma acá
 La app publica **un archivo por historia, sin stickers, caption ni hashtags**: todo lo que se lee va en la imagen (título corto y a lo sumo una línea). Los stickers los agrega la persona a mano en Instagram: decile cuál y dónde.
 
-1. Elegí una plantilla de formato `story` (`template_list`, o creá una: [plantillas.md](plantillas.md)) y generala con `template_render`. Animada: [animado.md](animado.md).
+1. Plantillas de formato `story`: `template_list`: nombrale a la persona las plantillas que sirven (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija o pida una nueva ([plantillas.md](plantillas.md)). Después generala con `template_render`. Animada: [animado.md](animado.md).
 2. Nada importante en los 250 px de arriba ni en los 340 px de abajo.
 3. `create_draft` con kind "story". La persona lo acepta en la app.
 

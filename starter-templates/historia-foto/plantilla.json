@@ -1,0 +1,24 @@
+{
+  "name": "Historia con foto",
+  "description": "Historia 9:16 con tu foto de fondo y texto dentro de la zona segura.",
+  "format": "story",
+  "fields": {
+    "foto": {
+      "type": "image",
+      "required": true
+    },
+    "titulo": {
+      "type": "text",
+      "maxLength": 50,
+      "required": true
+    },
+    "texto": {
+      "type": "text",
+      "maxLength": 120
+    }
+  },
+  "sample": {
+    "titulo": "Detrás de escena",
+    "texto": "Así preparamos todo antes de abrir."
+  }
+}

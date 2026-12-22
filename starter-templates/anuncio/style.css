@@ -1,0 +1,7 @@
+body { background: var(--color-primary); color: var(--color-background); }
+main { position: absolute; inset: 90px 90px 220px; display: flex; flex-direction: column; justify-content: center; gap: 44px; }
+span { align-self: flex-start; background: var(--color-accent); border-radius: 8px; padding: 10px 24px; font-size: 32px; font-weight: 700; text-transform: uppercase; }
+h1 { font-size: 132px; line-height: 1; overflow-wrap: break-word; }
+p { font-size: 46px; line-height: 1.35; }
+footer { position: absolute; left: 90px; bottom: 80px; display: flex; align-items: center; gap: 24px; font-size: 32px; }
+footer img { height: 72px; }

@@ -10,12 +10,12 @@ Si la idea es una sola afirmación, no es un carrusel: ofrecé un post o un reel
 4. RESUMEN: todo en una lista que se entienda sola. Es la que se guarda y se envía.
 5. CIERRE: una sola acción (guardar, comentar una palabra o seguir).
 
-Numerá los slides y dejá el usuario en cada uno. Las plantillas ya lo hacen con `{{numero}}`, `{{total}}` y `{{handle}}`.
+Numerá los slides y dejá el usuario en cada uno. Las plantillas ya lo hacen con `{{page}}`, `{{total}}` y `{{handle}}`.
 
 ## Pasos
 1. Aclará tema y objetivo si falta. Datos del negocio: solo de `catalog_search` o de la persona.
 2. Mostrá el texto slide por slide y esperá el visto bueno antes de generar.
-3. `template_list`: preguntá qué plantillas usar o si quiere una nueva ([plantillas.md](plantillas.md)). Todas del mismo formato.
+3. `template_list`: nombrale a la persona las plantillas que sirven (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija o pida una nueva ([plantillas.md](plantillas.md)). Proponé cuál para la tapa, los interiores y el cierre; todas del mismo formato.
 4. `template_render` y mirá cada imagen. Corregí desbordes y cortes.
 5. Caption con [caption.md](caption.md) (acá el caption trabaja), `lint_copy`, y `create_draft` con los archivos en orden. La persona lo acepta en la app.
 

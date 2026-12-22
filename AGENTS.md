@@ -13,5 +13,15 @@ La persona te pasó este repositorio para usar el planner. Instalalo y conectalo
 
 Problemas: `npm run doctor`, y `server.log` en la carpeta de datos.
 
+## Actualizar
+Si la persona te pide actualizar y tenés la herramienta `update_app`, usala: deja una tarjeta en «Pendientes». Si no la tenés (versión anterior a esa función), hacelo a mano en la carpeta clonada:
+
+1. Pedile que cierre la app (ícono de la barra → Salir).
+2. Copiá la carpeta de datos (Mac: `~/Library/Application Support/Instagram Planner`; Windows: `%APPDATA%\Instagram Planner`). Tiene sus claves: no la compartas ni la subas.
+3. `git pull --ff-only && npm install && npm run build`. Si git se queja de cambios locales, mostráselos; no borres ni resetees nada.
+4. Que abra la app (`npm run desktop`) y reinicie el agente.
+
+Nunca `git clean` ni borrar y volver a clonar: con `npm start` los datos están dentro de esta carpeta.
+
 ## Para desarrollar el proyecto
 Leé `CLAUDE.md`.

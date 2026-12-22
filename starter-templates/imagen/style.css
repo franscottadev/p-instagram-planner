@@ -1,0 +1,5 @@
+.foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+main { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-background); padding: 56px 90px 70px; }
+h1 { font-size: 68px; line-height: 1.1; color: var(--color-primary); }
+p { font-size: 38px; line-height: 1.35; margin-top: 20px; }
+span { display: block; font-size: 30px; margin-top: 28px; }

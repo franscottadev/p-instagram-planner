@@ -1,0 +1,28 @@
+{
+  "name": "Datos",
+  "description": "Título y filas de datos cortos (característica y valor). Slide interior de carrusel.",
+  "format": "post",
+  "fields": {
+    "titulo": {
+      "type": "text",
+      "maxLength": 60,
+      "required": true
+    },
+    "datos": {
+      "type": "list",
+      "required": true,
+      "maxItems": 6,
+      "maxLength": 46,
+      "description": "Una fila por dato, por ejemplo «Duración: 40 minutos»"
+    }
+  },
+  "sample": {
+    "titulo": "La ficha rápida",
+    "datos": [
+      "Duración: 40 minutos",
+      "Nivel: para empezar",
+      "Frecuencia: una vez por semana",
+      "Incluye: material de apoyo"
+    ]
+  }
+}

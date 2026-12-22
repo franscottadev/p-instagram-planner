@@ -8,8 +8,9 @@ export type AgentChange = { id: number; op: "create" | "edit" | "delete" | "move
 export type AgentSetup = { command: string; args: string[]; env: Record<string, string> };
 export type FileEntry = { name: string; type: "file" | "dir"; size?: number };
 
+export type Template = { id: string; name: string; description?: string; format?: "post" | "square" | "story"; width?: number; height?: number; fields?: Record<string, { type: "text" | "list" | "image"; required?: boolean; description?: string }>; version?: string; problem?: string };
 export type ServiceStatus = { id: string; name: string; configured: boolean; missing: string[]; help: string };
-export type State = { configured: boolean; business: PlannerConfig["business"]; timezone: string; slots: string[]; publishEnabled: boolean; scheduler: { running: boolean; lastTick: string | null }; services: ServiceStatus[]; pending: number; cards: number; canQuit: boolean; wake: { supported: boolean; next: string | null } };
+export type State = { configured: boolean; business: PlannerConfig["business"]; timezone: string; slots: string[]; publishEnabled: boolean; scheduler: { running: boolean; lastTick: string | null }; services: ServiceStatus[]; pending: number; cards: number; canQuit: boolean; wake: { supported: boolean; next: string | null }; update: { changes: string[] } | null };
 
 async function call<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -29,6 +30,7 @@ export const api = {
     return s;
   },
   ping: () => call<{ ok: true }>("/ping", { method: "POST" }),
+  updateApp: () => call<{ ok: true }>("/update", { method: "POST" }),
   quit: (cancelWake = false) => call<{ ok: true; pending: number }>("/quit", { method: "POST", body: { cancelWake } }),
   config: () => call<PlannerConfig>("/config"),
   saveConfig: (c: PlannerConfig) => call<{ ok: true }>("/config", { method: "PUT", body: c }),
@@ -48,8 +50,9 @@ export const api = {
     form.set("story", String(story));
     return call<{ path: string; type: "image" | "video"; w?: number; h?: number; fit?: { level: string; message: string | null } }>("/media", { method: "POST", form });
   },
+  templates: () => call<{ templates: Template[]; canRender: boolean }>("/templates"),
   agent: {
-    pending: () => call<{ proposals: AgentProposal[]; changes: AgentChange[] }>("/pending"),
+    pending: () => call<{ proposals: AgentProposal[]; changes: AgentChange[]; update: { ok: boolean; message: string; at: string } | null }>("/pending"),
     accept: (id: string, body: { when?: string } = {}) => call<Record<string, any>>(`/proposals/${id}/accept`, { method: "POST", body }),
     reject: (id: string) => call<{ ok: true }>(`/proposals/${id}/reject`, { method: "POST" }),
     undo: (id: number) => call<{ ok: true }>(`/changes/${id}/undo`, { method: "POST" }),

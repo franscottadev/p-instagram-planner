@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type State } from "../api.ts";
 import type { PostKind } from "../../core/caption.ts";
-import { feedPreview, rawCaptionLength, MAX_CAPTION, MAX_HASHTAGS, checkMedia } from "../../core/caption.ts";
+import { rawCaptionLength, MAX_CAPTION, MAX_HASHTAGS, checkMedia } from "../../core/caption.ts";
 import { fromLocalInput, toLocalInput } from "../../core/calendar.ts";
 import { carouselMismatch } from "../../core/image-fit.ts";
 import { mediaSrc, type MediaItem } from "../../core/post-core.ts";
 import type { PostRow } from "../../server/posts.ts";
+import { PostPreview } from "../components/PostPreview.tsx";
 
 const KINDS: [PostKind, string][] = [["image", "Imagen"], ["carousel", "Carrusel"], ["reel", "Reel"], ["story", "Historia"]];
 
@@ -59,7 +60,6 @@ export function Editor({ state, id }: { state: State; id?: string }) {
   };
 
   const problem = checkMedia(kind, media);
-  const preview = feedPreview(caption);
   const ig = state.services.find((s) => s.id === "instagram");
   return (
     <>
@@ -74,7 +74,6 @@ export function Editor({ state, id }: { state: State; id?: string }) {
             <label>Texto ({rawCaptionLength(caption, hashtags)}/{MAX_CAPTION})</label>
             <textarea disabled={locked} value={caption} onChange={(e) => { setCaption(e.target.value); setWarns([]); }} />
             {warns.length > 0 && <div className="banner warn"><b>Este texto rompe tus reglas</b> (se guarda como borrador, pero no se puede programar así):<ul>{warns.map((w) => <li key={w}>{w}</li>)}</ul></div>}
-            {preview.truncated && <p className="mute">Antes de «… más» se ve: {preview.shown}</p>}
             <label>Hashtags (máximo {MAX_HASHTAGS}, separados por coma)</label>
             <input disabled={locked} value={tags} onChange={(e) => setTags(e.target.value)} />
           </>
@@ -89,6 +88,7 @@ export function Editor({ state, id }: { state: State; id?: string }) {
         <label>Nota interna</label>
         <input disabled={locked} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
+      <PostPreview key={kind} account={state.business} kind={kind} caption={kind === "story" ? "" : caption} hashtags={kind === "story" ? [] : hashtags} media={media.map((m) => ({ url: mediaSrc(m), type: m.type }))} whenIso={fromLocalInput(when)} />
       {!locked && (
         <div className="card">
           <label>Programar para ({state.timezone}) · horarios sugeridos: {state.slots.join(", ")}</label>

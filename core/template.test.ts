@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDocument, checkData, checkMarkup, fill, fixedText, sampleData, validateManifest, type Manifest } from "./template.ts";
+import { buildDocument, checkData, checkMarkup, fill, fixedText, sampleData, validateManifest, type Manifest, previewData } from "./template.ts";
 import { DEFAULT_BRAND } from "./brand.ts";
 
 const RULES = { showPrices: false, showDiscounts: false, showStock: false };
@@ -37,4 +37,13 @@ test("the document has the size, the brand and a locked-down policy; fixed words
   assert.match(doc, /default-src 'none'/);
   assert.match(doc, /--color-primary:#4f46e5/);
   assert.equal(fixedText('<p class="a">Oferta {{titulo}}</p>', 'p::after{content:"2x1"}'), "Oferta 2x1");
+});
+
+test("sample: kept for text fields, refused for anything else, and wins over the placeholder", () => {
+  const fields = { titulo: { type: "text" }, foto: { type: "image" } };
+  const ok = validateManifest({ name: "A", format: "post", fields, sample: { titulo: "Hola" } });
+  assert.ok("manifest" in ok);
+  assert.deepEqual(previewData(ok.manifest), { titulo: "Hola" });
+  assert.ok("errors" in validateManifest({ name: "A", format: "post", fields, sample: { foto: "x" } }));
+  assert.ok("errors" in validateManifest({ name: "A", format: "post", fields, sample: { otro: "x" } }));
 });

@@ -25,3 +25,6 @@ release/
 /notas/
 /assets/
 /cache/
+/backups/
+update.json
+update.lock

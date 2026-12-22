@@ -1,0 +1,7 @@
+body { display: flex; flex-direction: column; }
+.foto { width: 100%; height: 560px; object-fit: cover; }
+main { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 36px; padding: 40px 90px 140px; }
+.rotulo { border: 3px solid var(--color-accent); color: var(--color-accent); border-radius: 40px; padding: 8px 26px; font-size: 30px; font-weight: 700; }
+h1 { font-size: 76px; line-height: 1.08; color: var(--color-primary); }
+p { font-size: 40px; line-height: 1.4; }
+footer { position: absolute; left: 90px; right: 90px; bottom: 70px; display: flex; justify-content: space-between; font-size: 30px; }

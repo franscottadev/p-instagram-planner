@@ -1,0 +1,30 @@
+{
+  "name": "Consejo",
+  "description": "Una idea con su explicación y foto opcional. Para enseñar algo concreto.",
+  "format": "post",
+  "fields": {
+    "rotulo": {
+      "type": "text",
+      "maxLength": 30
+    },
+    "titulo": {
+      "type": "text",
+      "maxLength": 60,
+      "required": true
+    },
+    "texto": {
+      "type": "text",
+      "maxLength": 220,
+      "required": true
+    },
+    "foto": {
+      "type": "image",
+      "description": "Foto arriba (opcional)"
+    }
+  },
+  "sample": {
+    "rotulo": "Consejo",
+    "titulo": "Empezá por lo más simple",
+    "texto": "Elegí una sola cosa para mejorar esta semana. Cuando salga sin pensar, sumá la siguiente."
+  }
+}

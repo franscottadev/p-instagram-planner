@@ -1,0 +1,25 @@
+{
+  "name": "Anuncio",
+  "description": "Titular grande sobre el color de la marca. Para anunciar algo.",
+  "format": "post",
+  "fields": {
+    "rotulo": {
+      "type": "text",
+      "maxLength": 30
+    },
+    "titulo": {
+      "type": "text",
+      "maxLength": 40,
+      "required": true
+    },
+    "bajada": {
+      "type": "text",
+      "maxLength": 120
+    }
+  },
+  "sample": {
+    "rotulo": "Novedad",
+    "titulo": "Ya estamos en el barrio",
+    "bajada": "Vení a conocernos esta semana."
+  }
+}

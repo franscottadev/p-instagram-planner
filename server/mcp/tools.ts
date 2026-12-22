@@ -15,13 +15,14 @@ import { copyReport } from "../../core/mcp/copy-check.ts";
 import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { buildBrief } from "../../core/mcp/brief.ts";
 import { probeVideo, videoProblems } from "../../core/video.ts";
-import { DEFAULT_BRAND, type Brand } from "../../core/brand.ts";
 import { QUESTIONS, SECTIONS, buildFiles, validate as validateAnswers, visible, type Answers } from "../../core/wizard-spec.ts";
-import { FORMATS, MAX_SLIDES, TEMPLATE_ID_RE, buildDocument, checkData, checkMarkup, fixedText, sampleData, validateManifest, type Format, type Manifest } from "../../core/template.ts";
+import { MAX_SLIDES, TEMPLATE_ID_RE, checkData, previewData, validateManifest, type Format } from "../../core/template.ts";
 import type { Renderer } from "../renderer.ts";
 import { getPost, listPosts } from "../posts.ts";
 import { addChange, addProposal, createdInSession, recentProposals } from "./store.ts";
 import type { Workspace } from "./workspace.ts";
+import { makeTemplates, type Template } from "./templates.ts";
+import type { Check, UpdateResult } from "../update.ts";
 
 export type ToolDeps = {
   db: Db;
@@ -34,6 +35,8 @@ export type ToolDeps = {
   loadCatalog(): Promise<{ items: CatalogItem[]; skipped: number; source: string }>;
   renderer: Renderer | null;
   connections(): { instagram: boolean; media: boolean; publishing: boolean };
+  /** Desktop app only. */
+  update?: { check(): Promise<Check>; last(): UpdateResult | null };
 };
 
 export type ToolResult = { content: string; isError?: boolean; images?: { mime: string; data: string }[]; proposalId?: string };
@@ -60,47 +63,11 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
   const textOf = (rel: string): string => { const r = ws.read(rel); return "error" in r ? "" : r.text; };
   const listDir = (area: string) => { const l = ws.list(area); return "error" in l ? [] : l; };
 
-  function loadTemplate(id: string): { manifest: Manifest; html: string; css: string } | { error: string } {
-    if (!TEMPLATE_ID_RE.test(id)) return { error: `Plantilla inválida: ${id}` };
-    const raw = ws.read(`plantillas/${id}/plantilla.json`);
-    if ("error" in raw) return { error: `No existe la plantilla «${id}» (template_list).` };
-    let json: unknown;
-    try { json = JSON.parse(raw.text); } catch { return { error: `plantillas/${id}/plantilla.json no es un JSON válido.` }; }
-    const v = validateManifest(json);
-    if ("errors" in v) return { error: `La plantilla «${id}» tiene problemas:\n- ${v.errors.join("\n- ")}` };
-    return { manifest: v.manifest, html: textOf(`plantillas/${id}/index.html`), css: textOf(`plantillas/${id}/style.css`) };
-  }
+  const templates = makeTemplates(ws, deps.readConfig);
+  const loadTemplate = templates.load;
 
-  function templateProblems(manifest: Manifest, html: string, css: string): string[] {
-    return [...checkMarkup(manifest, html, css), ...lintCopy(fixedText(html, css), rules())];
-  }
-
-  async function asDataUrl(rel: string): Promise<string> {
-    const r = ws.bytes(rel);
-    if ("error" in r || !(IMAGE_EXT.includes(r.ext) || r.ext === ".svg")) throw new Error(`No existe la imagen «${rel}». Traela con import_media.`);
-    if (r.ext === ".svg") return `data:image/svg+xml;base64,${r.buf.toString("base64")}`;
-    const img = await sharp(r.buf).rotate().resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
-    return `data:image/${img.info.format};base64,${img.data.toString("base64")}`;
-  }
-
-  function brand(): Brand {
-    try { return { ...DEFAULT_BRAND, ...(JSON.parse(textOf("config/brand.json")) as Partial<Brand>) }; } catch { return DEFAULT_BRAND; }
-  }
-
-  async function renderOne(t: { manifest: Manifest; html: string; css: string }, data: Record<string, unknown>, page: number, total: number): Promise<{ jpeg: Buffer; warnings: string[] }> {
-    const cfg = deps.readConfig();
-    const b = brand();
-    const vars: Record<string, string | string[]> = { business: cfg.business.name, handle: cfg.business.handle ? `@${cfg.business.handle}` : "", page: String(page), total: String(total) };
-    if (b.logo && ws.exists(b.logo)) vars.logo = await asDataUrl(b.logo);
-    for (const [k, f] of Object.entries(t.manifest.fields)) {
-      const v = data[k];
-      if (v === undefined || v === "") continue;
-      vars[k] = f.type === "image" ? await asDataUrl(str(v)) : (v as string | string[]);
-    }
-    let css = t.css;
-    for (const [all, , rel] of t.css.matchAll(/url\(\s*(["']?)asset:([^"')]+)\1\s*\)/g)) css = css.replace(all, `url("${await asDataUrl(rel.trim())}")`);
-    const { width, height } = FORMATS[t.manifest.format];
-    return deps.renderer!.render({ html: buildDocument({ format: t.manifest.format, html: t.html, css, vars, brand: b }), width, height, safeArea: t.manifest.format === "story" });
+  async function renderOne(t: Template, data: Record<string, unknown>, n: number, total: number): Promise<{ jpeg: Buffer; warnings: string[] }> {
+    return templates.renderPage(deps.renderer!, t, await templates.page(t, data, n, total));
   }
 
   async function readSource(source: string): Promise<{ bytes: Buffer; ext: string } | { error: string }> {
@@ -233,7 +200,7 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
     get_brand() {
       const cfg = deps.readConfig();
       const playbooks = guides();
-      const templates = listDir("plantillas").filter((e) => e.type === "dir").flatMap((e) => { const t = loadTemplate(e.name); return "error" in t ? [] : [{ id: e.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
+      const templates = listDir("plantillas").filter((e) => e.type === "dir").flatMap((e) => { const t = loadTemplate(e.name); return "error" in t ? [] : [{ id: e.name, name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
       return { content: buildBrief({ config: cfg, configured: deps.isConfigured(), today: dayKeyOf(deps.now()), weekday: new Intl.DateTimeFormat("es", { weekday: "long", timeZone: cfg.timezone }).format(deps.now()), voice: textOf("config/voice.md"), business: textOf("config/business.md"), playbooks, templates }) };
     },
     template_list() {
@@ -248,7 +215,7 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       if (!TEMPLATE_ID_RE.test(id)) return fail("El id usa minúsculas, números y guiones (ej. portada-oscura).");
       const v = validateManifest(i.manifest);
       if ("errors" in v) return fail(`El manifest no es válido:\n- ${v.errors.join("\n- ")}`);
-      const problems = templateProblems(v.manifest, html, css);
+      const problems = templates.problems({ manifest: v.manifest, html, css });
       if (problems.length) return fail(`La plantilla no se guardó:\n- ${problems.join("\n- ")}`);
       const files: [string, string][] = [[`plantillas/${id}/plantilla.json`, JSON.stringify(v.manifest, null, 2) + "\n"], [`plantillas/${id}/index.html`, html], [`plantillas/${id}/style.css`, css]];
       if (files.some(([p]) => ws.exists(p) && !createdInSession(db, sessionId, p))) {
@@ -262,7 +229,7 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       const saved = `Plantilla «${id}» guardada en plantillas/${id}/.`;
       if (!deps.renderer) return { content: `${saved} ${NO_RENDERER}` };
       try {
-        const r = await renderOne({ manifest: v.manifest, html, css }, sampleData(v.manifest), 1, 1);
+        const r = await renderOne({ manifest: v.manifest, html, css }, previewData(v.manifest), 1, 1);
         return { content: `${saved} Muestra con textos de ejemplo adjunta.${r.warnings.length ? `\nRevisá:\n- ${r.warnings.join("\n- ")}` : ""}`, images: [await small(r.jpeg)] };
       } catch (e) { return fail(`${saved} Pero no se pudo generar la muestra: ${(e as Error).message}`); }
     },
@@ -271,14 +238,14 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       if (!isRenderId(id)) return fail("id inválido (a-z, 0-9 y guiones).");
       const slides = (Array.isArray(i.slides) ? i.slides : []) as { template?: unknown; data?: unknown }[];
       if (!slides.length || slides.length > MAX_SLIDES) return fail(`Pasá de 1 a ${MAX_SLIDES} slides.`);
-      const ready: { t: { manifest: Manifest; html: string; css: string }; data: Record<string, unknown> }[] = [];
+      const ready: { t: Template; data: Record<string, unknown> }[] = [];
       const errors: string[] = [];
       let format: Format | null = null;
       for (const [n, sl] of slides.entries()) {
         const t = loadTemplate(str(sl?.template));
         if ("error" in t) { errors.push(`slide ${n + 1}: ${t.error}`); continue; }
         const data = (sl.data && typeof sl.data === "object" ? sl.data : {}) as Record<string, unknown>;
-        errors.push(...[...templateProblems(t.manifest, t.html, t.css), ...checkData(t.manifest, data, rules())].map((p) => `slide ${n + 1}: ${p}`));
+        errors.push(...[...templates.problems(t), ...checkData(t.manifest, data, rules())].map((p) => `slide ${n + 1}: ${p}`));
         if (format && t.manifest.format !== format) errors.push(`slide ${n + 1}: todos los slides usan el mismo formato.`);
         format = t.manifest.format;
         ready.push({ t, data });
@@ -403,6 +370,17 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
     connections_status() {
       const c = deps.connections();
       return { content: `Instagram: ${c.instagram ? "conectado" : "sin conectar"}. Hosting de imágenes y videos: ${c.media ? "conectado" : "sin conectar"}. Publicación real: ${c.publishing ? "prendida" : "apagada"}. Se configura en la app, pantalla Configuración (nunca pidas claves por el chat).` };
+    },
+    async update_app() {
+      if (!deps.update) return fail("Desde acá solo se puede actualizar con la app de escritorio. Sin ella: cerrá el planner y corré «npm run update» en su carpeta.");
+      const c = await deps.update.check();
+      if ("error" in c) return fail(c.error);
+      if (!c.changes.length) {
+        const last = deps.update.last();
+        return { content: `Ya está en la última versión (${c.current}).${last ? ` Último intento (${last.at.slice(0, 10)}): ${last.message}` : ""}` };
+      }
+      const r = card("update_app", { from: c.current, to: c.latest, changes: c.changes }, `Hay una versión nueva (${c.changes.length} cambios).`);
+      return { ...r, content: `${r.content} Al aceptarla la app se cierra, se actualiza y vuelve a abrir (unos minutos). Después la persona tiene que reiniciar su agente.` };
     },
     setup_business(i) {
       if (!i.answers) {

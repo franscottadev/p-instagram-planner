@@ -46,6 +46,14 @@ Hablale como a una persona:
 
 **Vos tenés la última palabra.** Lo que el asistente propone guardar o programar aparece en la pantalla **Pendientes**. Ahí lo aceptás o lo rechazás.
 
+## Actualizar
+
+Cuando hay una versión nueva, la app muestra un aviso con el botón **Actualizar**. También podés decirle a tu asistente «actualizá el planner». Tus datos se conservan. Después reiniciá el asistente.
+
+Si tu versión todavía no tiene ese botón, pegale esto una sola vez:
+
+> Actualizá Instagram Planner siguiendo la sección «Actualizar» de AGENTS.md, sin tocar mis datos.
+
 ## Publicar en Instagram
 
 Podés crear y ordenar publicaciones sin conectar nada. Para que salgan solas necesitás:

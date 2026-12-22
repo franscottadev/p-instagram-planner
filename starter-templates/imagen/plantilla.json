@@ -1,0 +1,24 @@
+{
+  "name": "Foto con título",
+  "description": "Tu foto a pantalla completa con un título abajo.",
+  "format": "post",
+  "fields": {
+    "foto": {
+      "type": "image",
+      "required": true
+    },
+    "titulo": {
+      "type": "text",
+      "maxLength": 60,
+      "required": true
+    },
+    "bajada": {
+      "type": "text",
+      "maxLength": 100
+    }
+  },
+  "sample": {
+    "titulo": "Así quedó el local",
+    "bajada": "Gracias por acompañarnos."
+  }
+}

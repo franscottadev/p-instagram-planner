@@ -24,7 +24,8 @@
     "dist:dir": "npm run build && npx --yes electron-builder@26.18.0 --config build/electron-builder.yml --dir",
     "predesktop": "node scripts/ensure-build.ts",
     "setup": "npm run build && node scripts/mcp-setup.ts",
-    "mcp": "node mcp/server.ts"
+    "mcp": "node mcp/server.ts",
+    "update": "node --experimental-strip-types scripts/update.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

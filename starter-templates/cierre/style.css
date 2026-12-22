@@ -1,0 +1,6 @@
+main { position: absolute; inset: 90px 90px 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 56px; text-align: center; }
+h1 { font-size: 96px; line-height: 1.08; color: var(--color-primary); }
+p { font-size: 42px; line-height: 1.4; }
+strong { background: var(--color-primary); color: var(--color-background); border-radius: 80px; padding: 30px 60px; font-size: 42px; }
+footer { position: absolute; left: 90px; right: 90px; bottom: 80px; display: flex; justify-content: center; align-items: center; gap: 24px; font-size: 32px; }
+footer img { height: 72px; }

@@ -3,7 +3,18 @@
   "description": "Historia 9:16 con título y texto corto, dentro de la zona segura.",
   "format": "story",
   "fields": {
-    "titulo": { "type": "text", "required": true, "maxLength": 60 },
-    "texto": { "type": "text", "maxLength": 160 }
+    "titulo": {
+      "type": "text",
+      "required": true,
+      "maxLength": 60
+    },
+    "texto": {
+      "type": "text",
+      "maxLength": 160
+    }
+  },
+  "sample": {
+    "titulo": "Hoy abrimos a las 9",
+    "texto": "Pasá a vernos o escribinos por mensaje."
   }
 }

@@ -125,3 +125,19 @@ test("old playbooks with no record are set aside, the person's own files stay", 
   assert.ok(existsSync(join(root, "skills", "mio.md")));
   done();
 });
+
+test("seedTemplates adds example text to untouched starters only", () => {
+  const { base, root, ws, done } = setup();
+  const src = join(base, "starters");
+  for (const id of ["a", "b"]) {
+    mkdirSync(join(src, id), { recursive: true });
+    writeFileSync(join(src, id, "plantilla.json"), '{"name":"N","sample":{"t":"x"}}');
+    mkdirSync(join(root, "plantillas", id), { recursive: true });
+  }
+  writeFileSync(join(root, "plantillas", "a", "plantilla.json"), '{ "name": "N" }');
+  writeFileSync(join(root, "plantillas", "b", "plantilla.json"), '{"name":"Mía"}');
+  ws.seedTemplates(src);
+  assert.match(readFileSync(join(root, "plantillas", "a", "plantilla.json"), "utf8"), /sample/);
+  assert.doesNotMatch(readFileSync(join(root, "plantillas", "b", "plantilla.json"), "utf8"), /sample/);
+  done();
+});

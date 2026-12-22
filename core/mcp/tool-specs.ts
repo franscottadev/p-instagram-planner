@@ -38,6 +38,7 @@ export const TOOLS: ToolSpec[] = [
   { name: "proposal_status", kind: "read", description: "Qué pasó con las tarjetas propuestas: pendientes, aceptadas (con el id del post), rechazadas o fallidas.", schema: { type: "object", properties: {} } },
 
   // Setup
+  { name: "update_app", kind: "propose", description: "Actualiza la app del planner cuando la persona lo pide. Revisa si hay versión nueva y deja una tarjeta en Pendientes; al aceptarla, la app se cierra, se actualiza (con copia de los datos) y vuelve a abrir.", schema: { type: "object", properties: {} } },
   { name: "connections_status", kind: "read", description: "Dice si Instagram (Composio) y el hosting (Cloudinary) están conectados y si la publicación real está prendida. Las claves se cargan solo en la app.", schema: { type: "object", properties: {} } },
   { name: "setup_business", kind: "local", description: "Configuración inicial del negocio. Sin answers devuelve las preguntas; hacéselas a la persona (no inventes respuestas) y volvé a llamarla con answers. Si ya estaba configurado, pide confirmación.", schema: { type: "object", properties: { answers: { type: "object", description: "{ id de pregunta: respuesta }" } } } },
 ];

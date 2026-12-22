@@ -37,6 +37,8 @@ export type Ctx = {
   quit?(opts: { cancelWake: boolean }): void;
   /** Automatic resume: whether this install can do it and when the system will next open the app. */
   wake?(): { supported: boolean; next: string | null };
+  /** A newer version of the app, when there is one (checked in the background). Only where the app can update itself. */
+  updates?: { available(): { changes: string[] } | null; start(): Promise<{ error?: string }> };
   /** The agent's side (MCP tools, working folder, cards). Absent in setups that do not provide it. */
   mcp?: McpCtx;
   now?: () => Date;
@@ -72,9 +74,16 @@ export function createApp(ctx: Ctx): Hono {
     return c.json({ ok: true, pending: pending.scheduled + pending.publishing });
   });
 
+  // The click on the banner is the person's confirmation.
+  app.post("/api/update", async (c) => {
+    if (!ctx.updates) return c.json({ error: "Desde acá no se puede actualizar: cerrá la app y corré «npm run update»." }, 409);
+    const r = await ctx.updates.start();
+    return r.error ? c.json({ error: r.error }, 409) : c.json({ ok: true });
+  });
+
   app.get("/api/state", (c) => {
     const cfg = ctx.readConfig();
-    return c.json({ configured: ctx.isConfigured(), business: cfg.business, timezone: cfg.timezone, slots: cfg.slots, publishEnabled: publishEnabled(), scheduler: ctx.scheduler, services: servicesStatus(), pending: pendingCounts(ctx.db).scheduled + pendingCounts(ctx.db).publishing, canQuit: !!ctx.quit, cards: pendingCards(ctx.db), wake: ctx.wake?.() ?? { supported: false, next: null } });
+    return c.json({ configured: ctx.isConfigured(), business: cfg.business, timezone: cfg.timezone, slots: cfg.slots, publishEnabled: publishEnabled(), scheduler: ctx.scheduler, services: servicesStatus(), pending: pendingCounts(ctx.db).scheduled + pendingCounts(ctx.db).publishing, canQuit: !!ctx.quit, cards: pendingCards(ctx.db), wake: ctx.wake?.() ?? { supported: false, next: null }, update: ctx.updates?.available() ?? null });
   });
 
   app.get("/api/config", (c) => c.json(ctx.readConfig()));

@@ -2,10 +2,13 @@
 
 Las plantillas son HTML + CSS que se guardan y se reutilizan. El diseño se decide con la persona.
 
+## Elegir
+Antes de generar, nombrá las plantillas que sirven (nombre y una línea cada una). Si la persona no sabe cómo son: en la app, pantalla «Plantillas», se ven todas con su marca. Esperá que elija.
+
 ## Pasos
 1. Mirá lo que hay (`template_list`) y los colores, tipografía y logo (`config/brand.json`).
 2. Preguntá una cosa a la vez: qué tipo de post, qué estilo, si hay fotos propias (traelas con `import_media`), referencias.
-3. Proponé el diseño en palabras y guardalo con `template_save`. Mirá la muestra que devuelve.
+3. Proponé el diseño en palabras y guardalo con `template_save` (con `sample`: textos de ejemplo realistas para la muestra). Mirá la muestra que devuelve.
 4. Ajustá hasta que la persona diga que le gusta. Para cambios chicos usá `fs_edit` sobre `style.css` y volvé a renderizar.
 5. Para un post real usá `template_render`; un carrusel puede mezclar plantillas del mismo formato (tapa, interiores, cierre).
 

@@ -7,7 +7,7 @@ export const FORMATS = { post: { width: 1080, height: 1350 }, square: { width: 1
 export type Format = keyof typeof FORMATS;
 export type FieldType = "text" | "list" | "image";
 export type TemplateField = { type: FieldType; required?: boolean; maxLength?: number; maxItems?: number; description?: string };
-export type Manifest = { name: string; description: string; format: Format; fields: Record<string, TemplateField> };
+export type Manifest = { name: string; description: string; format: Format; fields: Record<string, TemplateField>; sample?: Data };
 export type Data = Record<string, string | string[]>;
 
 export const TEMPLATE_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -18,7 +18,7 @@ export const BUILTINS = ["business", "handle", "logo", "page", "total"] as const
 
 export const TEMPLATE_HELP = [
   "Una plantilla son tres archivos en plantillas/<id>/: plantilla.json, index.html y style.css.",
-  "plantilla.json: { name, description, format: post (1080x1350) | square (1080x1080) | story (1080x1920), fields: { titulo: { type: text | list | image, required, maxLength, maxItems, description } } }.",
+  "plantilla.json: { name, description, format: post (1080x1350) | square (1080x1080) | story (1080x1920), fields: { titulo: { type: text | list | image, required, maxLength, maxItems, description } }, sample: { titulo: \"texto de ejemplo para la muestra\" } }.",
   "index.html: solo el contenido del <body>. {{campo}} inserta texto; {{#campo}}…{{/campo}} se muestra si hay valor (en listas se repite y {{.}} es cada ítem); {{^campo}}…{{/campo}} si no hay.",
   "Siempre disponibles: {{business}}, {{handle}}, {{logo}}, {{page}}, {{total}}.",
   "style.css: el lienzo es el body, con el tamaño del formato. Variables de marca: --color-primary, --color-accent, --color-background, --color-text, --font.",
@@ -41,7 +41,16 @@ export function validateManifest(raw: unknown): { manifest: Manifest } | { error
     else if (!["text", "list", "image"].includes(f.type)) errors.push(`${key}: type debe ser text, list o image.`);
     else fields[key] = { type: f.type, required: f.required === true, ...(Number.isInteger(f.maxLength) && f.maxLength! > 0 ? { maxLength: f.maxLength } : {}), ...(Number.isInteger(f.maxItems) && f.maxItems! > 0 ? { maxItems: f.maxItems } : {}), ...(typeof f.description === "string" ? { description: f.description.slice(0, 200) } : {}) };
   }
-  return errors.length ? { errors } : { manifest: { name, description: typeof r.description === "string" ? r.description.trim().slice(0, 300) : "", format: r.format as Format, fields } };
+  const sample: Data = {};
+  if (r.sample !== undefined) {
+    if (!r.sample || typeof r.sample !== "object" || Array.isArray(r.sample)) errors.push("sample debe ser un objeto.");
+    else for (const [key, v] of Object.entries(r.sample as Record<string, unknown>)) {
+      if (!fields[key] || fields[key].type === "image") errors.push(`sample.${key}: tiene que ser un campo de texto o lista.`);
+      else if (typeof v === "string" || (Array.isArray(v) && v.every((x) => typeof x === "string"))) sample[key] = v as string | string[];
+      else errors.push(`sample.${key}: debe ser texto o lista de textos.`);
+    }
+  }
+  return errors.length ? { errors } : { manifest: { name, description: typeof r.description === "string" ? r.description.trim().slice(0, 300) : "", format: r.format as Format, fields, ...(Object.keys(sample).length ? { sample } : {}) } };
 }
 
 const FORBIDDEN_HTML: [RegExp, string][] = [
@@ -95,6 +104,9 @@ export function sampleData(manifest: Manifest): Data {
     ? Array.from({ length: Math.min(f.maxItems ?? 3, 3) }, (_, i) => cut(`Ítem de ejemplo ${i + 1}`, f.maxLength))
     : cut(`Texto de ejemplo para ${k}`, f.maxLength)]));
 }
+
+/** What the gallery shows: the template's own example where it has one. */
+export const previewData = (manifest: Manifest): Data => ({ ...sampleData(manifest), ...manifest.sample });
 
 const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

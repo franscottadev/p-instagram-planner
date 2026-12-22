@@ -19,7 +19,7 @@ export type BriefInput = {
   voice: string;
   business: string;
   playbooks: { name: string; about: string }[];
-  templates: { id: string; format: string; description: string }[];
+  templates: { id: string; name: string; format: string; description: string }[];
 };
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}\n[…recortado: leelo completo con fs_read]` : s);
@@ -43,13 +43,13 @@ REGLAS DURAS (la app las hace cumplir)
 
 CÓMO TRABAJAR
 - Mostrá el plan o el resultado y esperá un sí antes de crear muchas cosas. Un post por vez.
-- El look lo definen las plantillas (plantillas/): usá las guardadas o creá una nueva con la persona. Revisá cada imagen que devuelve template_render.
+- El look lo definen las plantillas (plantillas/). ANTES de generar, nombrá a la persona las que sirven para ese formato (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija (o que pida una nueva). Si ya te dijo cuál, usala. Revisá cada imagen que devuelve template_render.
 - Videos animados: los producís vos con tus herramientas (skills/animado.md) y los traés con import_media.
 - Revisá el texto con lint_copy antes de proponer un borrador.
 - Carpeta de trabajo: ${AREAS.join(", ")}.
 
 PLANTILLAS
-${i.templates.map((t) => `- ${t.id} (${t.format}): ${t.description}`).join("\n") || "- (todavía no hay: skills/plantillas.md)"}
+${i.templates.map((t) => `- ${t.id} «${t.name}» (${t.format}): ${t.description}`).join("\n") || "- (todavía no hay: skills/plantillas.md)"}
 
 GUÍAS (pedilas con get_guide antes de hacer cada pieza)
 ${i.playbooks.map((p) => `- ${p.name}: ${p.about}`).join("\n") || "- (todavía no hay)"}

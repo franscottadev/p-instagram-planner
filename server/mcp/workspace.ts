@@ -28,10 +28,20 @@ export class Workspace {
     if (!existsSync(sourceDir)) return;
     for (const d of readdirSync(sourceDir, { withFileTypes: true })) {
       const to = join(this.root, "plantillas", d.name);
-      if (!d.isDirectory() || existsSync(to)) continue;
+      if (!d.isDirectory()) continue;
+      if (existsSync(to)) { this.addSample(join(sourceDir, d.name, "plantilla.json"), join(to, "plantilla.json")); continue; }
       mkdirSync(to, { recursive: true });
       for (const f of readdirSync(join(sourceDir, d.name))) copyFileSync(join(sourceDir, d.name, f), join(to, f));
     }
+  }
+
+  /** Gives an untouched starter template the example text shipped later; an edited manifest stays as it is. */
+  private addSample(from: string, to: string): void {
+    try {
+      const { sample, ...shipped } = JSON.parse(readFileSync(from, "utf8"));
+      const mine = JSON.parse(readFileSync(to, "utf8"));
+      if (sample && JSON.stringify(mine) === JSON.stringify(shipped)) copyFileSync(from, to);
+    } catch { /* missing or not JSON: leave it */ }
   }
 
   /** Adds a new binary file (imported media). Never replaces one. */

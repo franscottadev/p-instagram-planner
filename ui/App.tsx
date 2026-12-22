@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type State } from "./api.ts";
 import { Agenda } from "./pages/Agenda.tsx";
 import { Editor } from "./pages/Editor.tsx";
+import { Templates } from "./pages/Templates.tsx";
 import { Pending } from "./pages/Pending.tsx";
 import { Settings } from "./pages/Settings.tsx";
 import { Help } from "./pages/Help.tsx";
@@ -47,15 +48,29 @@ export function App() {
     <>
       <header className="top">
         <b>{state.business.name || "Instagram Planner"}</b>
-        {link("/", "Calendario")}{link("/nuevo", "Nuevo post")}{link("/pendientes", state.cards ? `Pendientes (${state.cards})` : "Pendientes")}{link("/config", "Configuración")}{link("/ayuda", "Ayuda")}
+        {link("/", "Calendario")}{link("/nuevo", "Nuevo post")}{link("/plantillas", "Plantillas")}{link("/pendientes", state.cards ? `Pendientes (${state.cards})` : "Pendientes")}{link("/config", "Configuración")}{link("/ayuda", "Ayuda")}
         {state.canQuit && <button className="quit" onClick={() => setAsking(true)}>Salir</button>}
       </header>
       <main>
+        {state.update && <UpdateBanner changes={state.update.changes} />}
         <StatusBanner state={state} />
-        {page === "nuevo" ? <Editor state={state} /> : page === "post" ? <Editor state={state} id={arg} /> : page === "pendientes" ? <Pending onChange={refresh} /> : page === "config" ? <Settings state={state} onChange={refresh} /> : page === "ayuda" ? <Help slug={arg} /> : <Agenda />}
+        {page === "nuevo" ? <Editor state={state} /> : page === "post" ? <Editor state={state} id={arg} /> : page === "pendientes" ? <Pending onChange={refresh} account={state.business} /> : page === "plantillas" ? <Templates id={arg} /> : page === "config" ? <Settings state={state} onChange={refresh} /> : page === "ayuda" ? <Help slug={arg} /> : <Agenda />}
       </main>
       {asking && <QuitDialog pending={state.pending} canWake={state.wake.supported && state.publishEnabled} onCancel={() => setAsking(false)} onClosed={() => setClosed(true)} />}
     </>
+  );
+}
+
+function UpdateBanner({ changes }: { changes: string[] }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const go = () => { setBusy(true); setErr(""); api.updateApp().catch((e) => { setErr((e as Error).message); setBusy(false); }); };
+  return (
+    <div className="banner warn">
+      <div className="row"><span className="grow">{busy ? "Actualizando: la app se va a cerrar y volver a abrir en unos minutos…" : "Hay una versión nueva del planner."}</span><button className="primary" disabled={busy} onClick={go}>Actualizar</button></div>
+      <details><summary>Qué cambia</summary><ul>{changes.slice(0, 10).map((c, i) => <li key={i}>{c}</li>)}</ul></details>
+      {err && <div className="err">{err}</div>}
+    </div>
   );
 }
 

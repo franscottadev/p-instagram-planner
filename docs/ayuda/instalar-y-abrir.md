@@ -18,6 +18,14 @@ Todavía no tiene firma digital, así que tu computadora puede mostrar una adver
 ## Después de instalar
 Para crear con IA, [conectá tu agente](#/ayuda/conectar-tu-agente).
 
+## Actualizar
+
+Cuando hay una versión nueva, la app muestra un aviso arriba con el botón **Actualizar**. También podés pedirle a tu agente «actualizá el planner» y confirmar la tarjeta en **Pendientes**.
+
+La app se cierra, se actualiza y vuelve a abrir sola. Antes guarda una copia de tu configuración, plantillas y base en `backups/`, dentro de la carpeta de datos. Si algo falla, vuelve a la versión anterior. Después reiniciá tu agente.
+
+Si la instalaste con un archivo `.dmg` o `.exe`, descargá la versión nueva.
+
 ## Cerrar la app
 Usá el botón **Salir** (arriba a la derecha) o el ícono de la barra de menú. Si cerrás solo la ventana, la app sigue en segundo plano para publicar tus posts programados, y se apaga sola después de una hora sin uso.
 

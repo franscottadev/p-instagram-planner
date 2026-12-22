@@ -10,12 +10,13 @@ import { DEFAULT_CONFIG } from "../../core/config.ts";
 import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { fakeMp4 } from "../../core/video-fixture.ts";
 import { Workspace } from "./workspace.ts";
+import type { McpCtx } from "./routes.ts";
 import type { RenderJob } from "../renderer.ts";
 
 const NOW = new Date("2026-12-17T12:00:00Z");
 process.env.PLANNER_MEDIA_DIR = mkdtempSync(join(tmpdir(), "flow-media-"));
 
-function setup(opts: { configured?: boolean } = {}) {
+function setup(opts: { configured?: boolean; update?: McpCtx["update"] } = {}) {
   const base = mkdtempSync(join(tmpdir(), "flow-"));
   const root = join(base, "home");
   mkdirSync(root);
@@ -29,7 +30,7 @@ function setup(opts: { configured?: boolean } = {}) {
     db: openDb(":memory:"), port: 4358, helpDir: "docs/ayuda", isConfigured: () => configured, readConfig: () => DEFAULT_CONFIG, writeConfig() {},
     writeFiles: (f) => { written.push(f); configured = true; }, readAnswers: () => null, saveLogo: () => "x", host: () => null, scheduler: { running: false, lastTick: null }, now: () => NOW,
     mcp: {
-      ws, loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
+      ws, update: opts.update, previewDir: join(base, "previews"), loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
       renderer: { render: async (job) => { jobs.push(job); return { jpeg: await sharp({ create: { width: job.width, height: job.height, channels: 3, background: "#336" } }).jpeg().toBuffer(), warnings: [] }; } },
     },
   };
@@ -42,7 +43,7 @@ function setup(opts: { configured?: boolean } = {}) {
 
 test("template → render → card → draft in the calendar", async () => {
   const t = setup();
-  assert.match((await t.tool("get_brand")).content, /portada \(post\)/);
+  assert.match((await t.tool("get_brand")).content, /portada «Portada» \(post\)/);
   const r = await t.tool("template_render", { id: "consejos", slides: [{ template: "portada", data: { titulo: "Cinco consejos" } }, { template: "lista", data: { titulo: "Pasos", puntos: ["uno", "dos"] } }] });
   assert.ok(!r.isError, r.content);
   assert.equal(r.images?.length, 2);
@@ -136,4 +137,54 @@ test("get_guide serves the playbooks, and every link between them exists", async
   }
   assert.ok((await tool("get_guide", { name: "../config/voice" })).isError);
   done();
+});
+
+test("gallery: every starter template is listed and drawn once per version", async () => {
+  const { root, req, json, jobs, done } = setup();
+  const list = await json(req("/api/templates"));
+  assert.equal(list.canRender, true);
+  assert.equal(list.templates.length, 9);
+  for (const t of list.templates) assert.equal(t.problem, undefined, `${t.id}: ${t.problem}`);
+  for (const t of list.templates) assert.equal((await req(`/api/templates/${t.id}/preview.jpg`)).status, 200, t.id);
+  assert.equal(jobs.length, 9);
+  await req("/api/templates/portada/preview.jpg");
+  assert.equal(jobs.length, 9, "cached");
+  mkdirSync(join(root, "config"), { recursive: true });
+  writeFileSync(join(root, "config", "brand.json"), JSON.stringify({ colors: { primary: "#000000", accent: "#000000", background: "#ffffff", text: "#000000" }, font: "Inter" }));
+  await req("/api/templates/portada/preview.jpg");
+  assert.equal(jobs.length, 10, "a brand change draws it again");
+  assert.equal((await req("/api/templates/no-existe/preview.jpg")).status, 404);
+  assert.equal((await req("/api/templates/..%2Fconfig/preview.jpg")).status, 404);
+  done();
+});
+
+test("gallery: a broken template is shown with its problem", async () => {
+  const { root, req, json, done } = setup();
+  mkdirSync(join(root, "plantillas", "rota"));
+  writeFileSync(join(root, "plantillas", "rota", "plantilla.json"), "{");
+  const rota = (await json(req("/api/templates"))).templates.find((t: { id: string }) => t.id === "rota");
+  assert.match(rota.problem, /JSON/);
+  done();
+});
+
+test("update_app only proposes: nothing runs until the card is accepted", async () => {
+  let started = 0;
+  let changes: string[] = [];
+  const t = setup({ update: { check: async () => ({ current: "a", latest: "b", changes }), start: () => { started++; }, last: () => null } });
+  assert.match((await t.tool("update_app")).content, /última versión/);
+  changes = ["arregla algo"];
+  const r = await t.tool("update_app");
+  assert.ok(r.proposalId, r.content);
+  assert.equal(started, 0);
+  assert.equal((await t.req(`/api/proposals/${r.proposalId}/accept`, {})).status, 200);
+  assert.equal(started, 1);
+  t.done();
+});
+
+test("without the desktop app there is nothing to update from here", async () => {
+  const t = setup();
+  assert.match((await t.tool("update_app")).content, /npm run update/);
+  assert.equal((await t.req("/api/update", {})).status, 409);
+  assert.equal((await t.json(t.req("/api/state"))).update, null);
+  t.done();
 });

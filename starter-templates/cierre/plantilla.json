@@ -1,0 +1,26 @@
+{
+  "name": "Cierre",
+  "description": "Última slide: una sola acción (guardar, comentar o escribir).",
+  "format": "post",
+  "fields": {
+    "titulo": {
+      "type": "text",
+      "maxLength": 50,
+      "required": true
+    },
+    "accion": {
+      "type": "text",
+      "maxLength": 40,
+      "required": true
+    },
+    "texto": {
+      "type": "text",
+      "maxLength": 120
+    }
+  },
+  "sample": {
+    "titulo": "¿Te sirvió?",
+    "accion": "Guardá este post",
+    "texto": "Así lo tenés a mano cuando lo necesites."
+  }
+}

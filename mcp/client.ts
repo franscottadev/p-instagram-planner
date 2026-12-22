@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { electronBinary } from "../server/agent-setup.ts";
+import { isUpdating } from "../server/update.ts";
 
 // How the MCP bridge reaches the app: it reads runtime.json in the data folder and starts the app if it is not running.
 export const APP_DIR = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -40,6 +41,7 @@ function launch(home: string): void {
 export async function appUrl(home = plannerHome()): Promise<string> {
   let url = await running(home);
   if (url) return url;
+  if (isUpdating(home)) throw new Error("La app se está actualizando. Probá de nuevo en un par de minutos.");
   launch(home);
   for (let i = 0; i < 120; i++) {
     await new Promise((r) => setTimeout(r, 250));

@@ -1,0 +1,5 @@
+body { padding: 110px 90px; }
+h1 { font-size: 72px; line-height: 1.1; color: var(--color-primary); margin-bottom: 56px; }
+ul { list-style: none; border-top: 4px solid var(--color-primary); }
+li { font-size: 40px; line-height: 1.35; padding: 34px 0; border-bottom: 2px solid var(--color-accent); }
+footer { position: absolute; left: 90px; right: 90px; bottom: 70px; display: flex; justify-content: space-between; font-size: 30px; }

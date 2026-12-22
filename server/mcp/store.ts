@@ -3,7 +3,7 @@ import type { Db } from "../db.ts";
 
 // What the agent proposed (cards) and the files it changed (to undo them). The `ai_threads` rows are the agent sessions;
 // the table names come from the first version and are kept so no data has to move.
-export type ProposalKind = "create_draft" | "schedule_post" | "unschedule_post" | "fs_delete" | "fs_move" | "fs_overwrite" | "template_overwrite" | "setup_business";
+export type ProposalKind = "create_draft" | "schedule_post" | "unschedule_post" | "fs_delete" | "fs_move" | "fs_overwrite" | "template_overwrite" | "setup_business" | "update_app";
 export type Proposal = { id: string; thread_id: string; kind: ProposalKind; payload: Record<string, unknown>; status: "pending" | "accepted" | "rejected" | "failed"; result: Record<string, unknown> | null; created_at: string; updated_at: string };
 export type Change = { id: number; thread_id: string; op: "create" | "edit" | "delete" | "move"; path: string; to_path: string | null; snapshot: string | null; undone: boolean; created_at: string };
 

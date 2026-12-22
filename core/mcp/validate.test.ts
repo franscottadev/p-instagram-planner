@@ -24,5 +24,5 @@ test("tool specs are well formed: unique names, required fields exist, proposals
   }
   // Nothing can publish.
   assert.ok(!names.some((n) => /publish/.test(n.replace("unschedule", ""))));
-  assert.deepEqual(TOOLS.filter((t) => t.kind === "propose").map((t) => t.name).sort(), ["create_draft", "fs_delete", "fs_move", "schedule_post", "unschedule_post"]);
+  assert.deepEqual(TOOLS.filter((t) => t.kind === "propose").map((t) => t.name).sort(), ["create_draft", "fs_delete", "fs_move", "schedule_post", "unschedule_post", "update_app"]);
 });
