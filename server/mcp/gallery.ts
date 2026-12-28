@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { Context, Hono } from "hono";
 import type { PlannerConfig } from "../../core/config.ts";
 import { FORMATS, TEMPLATE_ID_RE, previewData, styleSummary } from "../../core/template.ts";
+import { parseBrand } from "../../core/brand-form.ts";
 import type { Renderer } from "../renderer.ts";
 import { GLOBAL_CSS, exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
 import type { Workspace } from "./workspace.ts";
@@ -16,9 +17,15 @@ export function mountGallery(app: Hono, d: { ws: Workspace; readConfig: () => Pl
   const templates = makeTemplates(d.ws, d.readConfig);
   let queue: Promise<unknown> = Promise.resolve(); // one hidden window at a time
 
-  async function prepare(t: Template) {
+  /** The template's example, with a stand-in for any photo it requires. */
+  function exampleSlide(t: Template): Record<string, unknown> {
     const data: Record<string, unknown> = previewData(t.manifest);
     for (const [k, f] of Object.entries(t.manifest.fields)) if (f.type === "image" && f.required) data[k] = PHOTO;
+    return data;
+  }
+
+  async function prepare(t: Template) {
+    const data = exampleSlide(t);
     const html = await templates.page(t, data, 1, 1);
     return { html, hash: createHash("sha256").update(html).digest("hex").slice(0, 16) };
   }
@@ -74,6 +81,31 @@ export function mountGallery(app: Hono, d: { ws: Workspace; readConfig: () => Pl
   app.get("/api/templates/examples/:id/preview.jpg", (c) => {
     const id = c.req.param("id");
     return preview(c, `_ej-${id}`, exampleIds(d.examplesDir).includes(id) ? example(id) : null);
+  });
+
+  // «Tu marca»: a sample carousel drawn with colours that are not saved yet.
+  app.post("/api/brand/preview", async (c) => {
+    const draft = parseBrand(await c.req.json().catch(() => null), templates.brand());
+    if ("error" in draft) return c.json({ error: draft.error }, 422);
+    if (!d.renderer) return c.json({ error: "Las muestras se dibujan en la app de escritorio." }, 503);
+    const usable = (list: (Template | { error: string })[]) => list.flatMap((t) => ("error" in t || t.manifest.format !== "post" || templates.problems(t).length ? [] : [t]));
+    const rank = (id: string) => { const n = ["portada", "lista", "cierre"].indexOf(id); return n < 0 ? 9 : n; };
+    const byRank = (ids: string[]) => [...ids].sort((a, b) => rank(a) - rank(b));
+    let shown = usable(byRank(templates.ids()).map((id) => templates.load(id)));
+    if (!shown.length) shown = usable(byRank(exampleIds(d.examplesDir)).map(example));
+    shown = shown.slice(0, 3);
+    try {
+      const slides: string[] = [];
+      for (const [i, t] of shown.entries()) {
+        const html = await templates.page(t, exampleSlide(t), i + 1, shown.length, templates.globalCss(), draft);
+        const job = queue.then(() => templates.renderPage(d.renderer!, t, html));
+        queue = job.catch(() => {});
+        slides.push(`data:image/jpeg;base64,${(await job).jpeg.toString("base64")}`);
+      }
+      return c.json({ slides });
+    } catch (e) {
+      return c.json({ error: (e as Error).message }, 500);
+    }
   });
 
   // The person's clicks: the agent has no tool for these.

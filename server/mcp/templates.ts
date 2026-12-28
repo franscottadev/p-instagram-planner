@@ -68,9 +68,8 @@ export function makeTemplates(ws: Workspace, readConfig: () => PlannerConfig) {
   }
 
   /** The self-contained page for one slide, with the person's brand. */
-  async function page(t: Template, data: Record<string, unknown>, n: number, total: number, global = globalCss()): Promise<string> {
+  async function page(t: Template, data: Record<string, unknown>, n: number, total: number, global = globalCss(), b = brand()): Promise<string> {
     const cfg = readConfig();
-    const b = brand();
     const vars: Record<string, string | string[]> = { business: cfg.business.name, handle: cfg.business.handle ? `@${cfg.business.handle}` : "", page: String(n), total: String(total) };
     if (b.logo && ws.exists(b.logo)) vars.logo = await asDataUrl(b.logo);
     for (const [k, f] of Object.entries(t.manifest.fields)) {

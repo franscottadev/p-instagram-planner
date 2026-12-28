@@ -77,3 +77,6 @@ footer.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-con
 .brand-sample b { font-size: 26px; }
 .brand-sample img { height: 40px; }
 .brand-chip { border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.brand-cols { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.brand-cols > .card { flex: 1 1 380px; }
+.brand-cols > div:last-child { flex: 0 1 340px; }

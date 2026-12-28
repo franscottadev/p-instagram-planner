@@ -17,11 +17,12 @@ function useLogo(): string | null {
 }
 
 /** A guide of how the post will look in Instagram, not a pixel-perfect copy. */
-export function PostPreview({ account, kind, caption, hashtags, media, whenIso }: { account: Account; kind: PostKind; caption: string; hashtags: string[]; media: PreviewMedia[]; whenIso: string | null }) {
+export function PostPreview({ account, kind, caption, hashtags, media, whenIso, logo: draftLogo, note }: { account: Account; kind: PostKind; caption: string; hashtags: string[]; media: PreviewMedia[]; whenIso: string | null; /** A logo not saved yet (null = none). */ logo?: string | null; /** Replaces the date line. */ note?: string }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [ratio, setRatio] = useState(4 / 5);
-  const logo = useLogo();
+  const savedLogo = useLogo();
+  const logo = draftLogo === undefined ? savedLogo : draftLogo;
   const i = Math.min(index, Math.max(0, media.length - 1));
   const current = media[i];
   const text = composeCaption(caption, hashtags);
@@ -52,7 +53,7 @@ export function PostPreview({ account, kind, caption, hashtags, media, whenIso }
         {kind === "story" ? <span className="mute">Historia: dura 24 horas y no lleva texto aparte.</span> : text ? (
           <span className="ig-text"><b>{name}</b> {open || !truncated ? text : shown}{truncated && !open && <>… <button type="button" className="ig-more" onClick={() => setOpen(true)}>más</button></>}</span>
         ) : <span className="mute">Todavía no hay texto.</span>}
-        <span className="mute">{whenIso ? `Sale: ${dateTimeLabel(whenIso)}` : "Sin fecha programada"}</span>
+        <span className="mute">{note ?? (whenIso ? `Sale: ${dateTimeLabel(whenIso)}` : "Sin fecha programada")}</span>
       </figcaption>
     </figure>
   );

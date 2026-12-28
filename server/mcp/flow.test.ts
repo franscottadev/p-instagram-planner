@@ -277,3 +277,14 @@ test("the brand is saved on its own: only brand.json and the brand answers", asy
   assert.equal(t.written.length, 1);
   t.done();
 });
+
+test("brand preview draws a sample carousel with colours that are not saved", async () => {
+  const t = setup();
+  const draft = { ...DEFAULT_BRAND, colors: { ...DEFAULT_BRAND.colors, primary: "#00aa55" } };
+  const r = await t.json(t.req("/api/brand/preview", draft));
+  assert.equal(r.slides.length, 3);
+  assert.match(t.jobs[0].html, /#00aa55/);
+  assert.equal(t.written.length, 0);
+  assert.equal((await t.req("/api/brand/preview", { ...draft, font: "Comic" })).status, 422);
+  t.done();
+});

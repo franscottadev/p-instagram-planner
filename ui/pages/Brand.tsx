@@ -3,13 +3,14 @@ import { api } from "../api.ts";
 import { QUESTIONS } from "../../core/wizard-spec.ts";
 import type { Brand as BrandData } from "../../core/brand.ts";
 import type { StyleKey } from "../../core/template.ts";
+import { PostPreview, type Account } from "../components/PostPreview.tsx";
 import { DRAFT_KEY } from "./Wizard.tsx";
 
 const COLORS = [["primary", "Color principal"], ["accent", "Color de acento"], ["background", "Fondo"], ["text", "Texto"]] as const;
 const FONTS = QUESTIONS.find((q) => q.id === "font")!.options!;
 
 /** Colours, font and logo on their own, without going through the whole setup again. */
-export function Brand() {
+export function Brand({ account }: { account: Account }) {
   const [brand, setBrand] = useState<BrandData | null>(null);
   const [overridden, setOverridden] = useState<StyleKey[]>([]);
   const [msg, setMsg] = useState("");
@@ -17,6 +18,19 @@ export function Brand() {
   const [busy, setBusy] = useState(false);
   const [logoVersion, setLogoVersion] = useState(0);
   useEffect(() => { api.brand().then((r) => { setBrand(r.brand); setOverridden(r.overridden); }).catch((e) => setErr((e as Error).message)); }, []);
+
+  // The sample is redrawn a moment after the last change; a late answer for an older choice is dropped.
+  const [slides, setSlides] = useState<string[] | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  useEffect(() => {
+    if (!brand) return;
+    let stale = false;
+    setDrawing(true);
+    const t = setTimeout(() => {
+      api.previewBrand(brand).then((r) => { if (!stale) setSlides(r.slides); }).catch(() => { if (!stale) setSlides(null); }).finally(() => { if (!stale) setDrawing(false); });
+    }, 400);
+    return () => { stale = true; clearTimeout(t); };
+  }, [brand, logoVersion]);
 
   if (!brand) return err ? <div className="banner bad">{err}</div> : <p className="mute">Cargando…</p>;
   const change = (next: BrandData) => { setBrand(next); setMsg(""); };
@@ -37,18 +51,12 @@ export function Brand() {
   };
 
   return (
-    <div style={{ maxWidth: 640 }}>
+    <div>
       <p><a href="#/plantillas">← Volver a Plantillas</a></p>
       <h1>Tu marca</h1>
       <p className="mute">Colores, tipografía y logo que usan las plantillas.</p>
+      <div className="brand-cols">
       <div className="card">
-        <div className="brand-sample" style={{ background: brand.colors.background, color: brand.colors.text, fontFamily: `"${brand.font}", sans-serif` }}>
-          <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${brand.font.replace(/ /g, "+")}:wght@400;700&display=swap`} />
-          <b style={{ color: brand.colors.primary }}>Así se ve un título</b>
-          <span>Y así un texto de tus publicaciones.</span>
-          <span className="brand-chip" style={{ background: brand.colors.accent, color: brand.colors.background }}>Destacado</span>
-          {brand.logo && <img src={`${api.agent.fileUrl(brand.logo)}&v=${logoVersion}`} alt="Logo" />}
-        </div>
         {COLORS.map(([k, label]) => (
           <label key={k} className="row"><input type="color" value={brand.colors[k]} onChange={(e) => color(k, e.target.value)} style={{ width: 56, height: 34, padding: 2 }} /><span>{label} <span className="mute">{brand.colors[k]}</span>{global(k)}</span></label>
         ))}
@@ -61,6 +69,21 @@ export function Brand() {
         </div>
         {err && <div className="banner bad">{err}</div>}
         <div className="row" style={{ marginTop: 12 }}><button className="primary" disabled={busy} onClick={save}>{busy ? "Guardando…" : "Guardar"}</button>{msg && <span role="status">{msg}</span>}</div>
+      </div>
+      <div>
+        {slides?.length ? (
+          <PostPreview account={account} kind={slides.length > 1 ? "carousel" : "image"} caption="Así se ve una publicación con tu marca." hashtags={[]} media={slides.map((url) => ({ url, type: "image" as const }))} whenIso={null} note={drawing ? "Actualizando la muestra…" : "Muestra con textos de ejemplo"} logo={brand.logo ? `${api.agent.fileUrl(brand.logo)}&v=${logoVersion}` : null} />
+        ) : drawing ? <p className="mute">Dibujando la muestra…</p> : (
+          // Without the desktop app nothing can be drawn: colours and font only.
+          <div className="brand-sample" style={{ background: brand.colors.background, color: brand.colors.text, fontFamily: `"${brand.font}", sans-serif` }}>
+            <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${brand.font.replace(/ /g, "+")}:wght@400;700&display=swap`} />
+            <b style={{ color: brand.colors.primary }}>Así se ve un título</b>
+            <span>Y así un texto de tus publicaciones.</span>
+            <span className="brand-chip" style={{ background: brand.colors.accent, color: brand.colors.background }}>Destacado</span>
+            {brand.logo && <img src={`${api.agent.fileUrl(brand.logo)}&v=${logoVersion}`} alt="Logo" />}
+          </div>
+        )}
+      </div>
       </div>
     </div>
   );

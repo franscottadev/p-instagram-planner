@@ -58,6 +58,7 @@ export const api = {
   removeOwnStyle: (id: string) => call<{ ok: true }>(`/templates/${id}/own-style/remove`, { method: "POST" }),
   brand: () => call<{ brand: Brand; overridden: StyleKey[] }>("/brand"),
   saveBrand: (b: Brand) => call<{ ok: true }>("/brand", { method: "PUT", body: b }),
+  previewBrand: (b: Brand) => call<{ slides: string[] }>("/brand/preview", { method: "POST", body: b }),
   async uploadLogo(file: File) {
     const form = new FormData();
     form.set("file", file);
