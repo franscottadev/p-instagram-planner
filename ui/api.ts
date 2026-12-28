@@ -1,4 +1,5 @@
-import type { StyleSummary } from "../core/template.ts";
+import type { StyleKey, StyleSummary } from "../core/template.ts";
+import type { Brand } from "../core/brand.ts";
 import type { PlannerConfig } from "../core/config.ts";
 import type { PostRow } from "../server/posts.ts";
 import type { NewPost } from "../core/post-core.ts";
@@ -55,6 +56,16 @@ export const api = {
   templates: () => call<{ templates: Template[]; examples: Template[]; canRender: boolean; globalStyle: boolean; style: StyleSummary & { css: string } }>("/templates"),
   removeGlobalStyle: () => call<{ ok: true }>("/styles/global/remove", { method: "POST" }),
   removeOwnStyle: (id: string) => call<{ ok: true }>(`/templates/${id}/own-style/remove`, { method: "POST" }),
+  brand: () => call<{ brand: Brand; overridden: StyleKey[] }>("/brand"),
+  saveBrand: (b: Brand) => call<{ ok: true }>("/brand", { method: "PUT", body: b }),
+  async uploadLogo(file: File) {
+    const form = new FormData();
+    form.set("file", file);
+    const res = await fetch("/api/brand/logo", { method: "POST", body: form });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error ?? `Error ${res.status}`);
+    return json as { path: string };
+  },
   addExample: (id: string) => call<{ ok: true }>(`/templates/examples/${id}/add`, { method: "POST" }),
   removeTemplate: (id: string) => call<{ ok: true }>(`/templates/${id}/remove`, { method: "POST" }),
   agent: {

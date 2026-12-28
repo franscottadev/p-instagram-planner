@@ -11,7 +11,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 // Progress survives leaving the wizard (help pages, closing the app) until "Terminar y empezar" saves it for real.
-const DRAFT_KEY = "planner.wizard.draft";
+export const DRAFT_KEY = "planner.wizard.draft";
 function loadDraft(): { answers: Answers; step: number } | null {
   try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null"); return d && typeof d.answers === "object" ? { answers: withDefaults(d.answers), step: Number(d.step) || 0 } : null; } catch { return null; }
 }
@@ -50,7 +50,10 @@ export function Wizard({ state, onDone, onChange }: { state: State; onDone: () =
 
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
-      <p className="mute">Paso {Math.min(step + 1, last + 1)} de {last + 1}</p>
+      <div className="row">
+        <p className="mute grow">Paso {Math.min(step + 1, last + 1)} de {last + 1}</p>
+        {state.configured && <button onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ } location.hash = "/"; }}>Salir sin guardar</button>}
+      </div>
       {step < last ? (
         <>
           <h1>{section.title}</h1>

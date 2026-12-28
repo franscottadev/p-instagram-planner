@@ -70,6 +70,7 @@ export function Settings({ state, onChange }: { state: State; onChange: () => vo
         <button className={state.publishEnabled ? "danger" : "primary"} onClick={toggle}>{state.publishEnabled ? "Apagar" : "Prender"}</button>
       </div>
       <h2>Servicios</h2>
+      <p><a href="#/marca">Tu marca: colores, tipografía y logo</a></p>
       <p className="mute">Conectá cada servicio con el asistente: te muestra dónde está cada dato y prueba la conexión al final.</p>
       <ServiceList services={state.services} onChange={onChange} />
       <details style={{ marginBottom: 12 }}><summary className="mute" style={{ cursor: "pointer" }}>Modo avanzado: pegar los datos directamente</summary><div style={{ marginTop: 10 }}><ServicesForm state={state} onChange={onChange} /></div></details>

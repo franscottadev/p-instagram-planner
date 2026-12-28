@@ -6,6 +6,8 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { openDb } from "../db.ts";
 import { createApp, type Ctx } from "../app.ts";
+import type { Answers } from "../../core/wizard-spec.ts";
+import { DEFAULT_BRAND } from "../../core/brand.ts";
 import { DEFAULT_CONFIG } from "../../core/config.ts";
 import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { fakeMp4 } from "../../core/video-fixture.ts";
@@ -17,7 +19,7 @@ import type { RenderJob } from "../renderer.ts";
 const NOW = new Date("2026-12-17T12:00:00Z");
 process.env.PLANNER_MEDIA_DIR = mkdtempSync(join(tmpdir(), "flow-media-"));
 
-function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?: Ctx["updates"]; version?: Ctx["version"]; templates?: boolean } = {}) {
+function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?: Ctx["updates"]; version?: Ctx["version"]; templates?: boolean; answers?: Answers } = {}) {
   const base = mkdtempSync(join(tmpdir(), "flow-"));
   const root = join(base, "home");
   mkdirSync(root);
@@ -29,7 +31,7 @@ function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?
   let configured = opts.configured ?? true;
   const ctx: Ctx = {
     db: openDb(":memory:"), port: 4358, helpDir: "docs/ayuda", isConfigured: () => configured, readConfig: () => DEFAULT_CONFIG, writeConfig() {},
-    writeFiles: (f) => { written.push(f); configured = true; }, readAnswers: () => null, saveLogo: () => "x", host: () => null, scheduler: { running: false, lastTick: null }, now: () => NOW,
+    writeFiles: (f) => { written.push(f); configured = true; }, readAnswers: () => opts.answers ?? null, saveLogo: () => "x", host: () => null, scheduler: { running: false, lastTick: null }, now: () => NOW,
     updates: opts.updates, version: opts.version,
     mcp: {
       ws, update: opts.update, examplesDir: "starter-templates", previewDir: join(base, "previews"), loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
@@ -257,5 +259,21 @@ test("style layers: global reaches every template, a template's own style wins o
   assert.equal((await t.req("/api/styles/global/remove", {})).status, 200);
   assert.equal((await t.req("/api/styles/global/remove", {})).status, 404);
   assert.equal(readdirSync(join(t.base, "historial", "estilos-quitados")).length, 2);
+  t.done();
+});
+
+test("the brand is saved on its own: only brand.json and the brand answers", async () => {
+  const t = setup({ answers: { name: "Negocio", colorPrimary: "#111111" } });
+  writeFileSync(join(t.root, "config", "brand.json"), JSON.stringify({ ...DEFAULT_BRAND, logo: "config/brand/logo.png" }));
+  const { brand } = await t.json(t.req("/api/brand"));
+  assert.equal(brand.logo, "config/brand/logo.png");
+  const next = { ...brand, colors: { ...brand.colors, primary: "#00aa55" }, font: "Lora" };
+  assert.equal((await t.req("/api/brand", next, "PUT")).status, 200);
+  assert.deepEqual(Object.keys(t.written[0]).sort(), ["config/answers.json", "config/brand.json"]);
+  assert.equal(JSON.parse(t.written[0]["config/brand.json"]).logo, "config/brand/logo.png");
+  const answers = JSON.parse(t.written[0]["config/answers.json"]);
+  assert.deepEqual([answers.name, answers.colorPrimary, answers.font], ["Negocio", "#00aa55", "Lora"]);
+  for (const bad of [{ ...next, font: "Comic" }, { ...next, colors: { ...next.colors, text: "url(x)" } }, { ...next, logo: "../.env" }, null]) assert.equal((await t.req("/api/brand", bad, "PUT")).status, 422);
+  assert.equal(t.written.length, 1);
   t.done();
 });

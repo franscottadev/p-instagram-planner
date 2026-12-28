@@ -3,6 +3,7 @@ import { api, type State } from "./api.ts";
 import { Agenda } from "./pages/Agenda.tsx";
 import { Editor } from "./pages/Editor.tsx";
 import { Templates } from "./pages/Templates.tsx";
+import { Brand } from "./pages/Brand.tsx";
 import { Pending } from "./pages/Pending.tsx";
 import { Settings } from "./pages/Settings.tsx";
 import { Help } from "./pages/Help.tsx";
@@ -54,7 +55,7 @@ export function App() {
       <main>
         {state.update && <UpdateBanner changes={state.update.changes} />}
         <StatusBanner state={state} />
-        {page === "nuevo" ? <Editor state={state} /> : page === "post" ? <Editor state={state} id={arg} /> : page === "pendientes" ? <Pending onChange={refresh} account={state.business} /> : page === "plantillas" ? <Templates id={arg} /> : page === "config" ? <Settings state={state} onChange={refresh} /> : page === "ayuda" ? <Help slug={arg} /> : <Agenda />}
+        {page === "nuevo" ? <Editor state={state} /> : page === "post" ? <Editor state={state} id={arg} /> : page === "pendientes" ? <Pending onChange={refresh} account={state.business} /> : page === "plantillas" ? <Templates id={arg} /> : page === "marca" ? <Brand /> : page === "config" ? <Settings state={state} onChange={refresh} /> : page === "ayuda" ? <Help slug={arg} /> : <Agenda />}
       </main>
       {state.app && <Footer app={state.app} onChecked={refresh} />}
       {asking && <QuitDialog pending={state.pending} canWake={state.wake.supported && state.publishEnabled} onCancel={() => setAsking(false)} onClosed={() => setClosed(true)} />}

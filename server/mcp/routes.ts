@@ -4,6 +4,9 @@ import { makeTools, type ToolDeps } from "./tools.ts";
 import type { Workspace } from "./workspace.ts";
 import type { Renderer } from "../renderer.ts";
 import * as store from "./store.ts";
+import { makeTemplates } from "./templates.ts";
+import { styleSummary } from "../../core/template.ts";
+import { parseBrand } from "../../core/brand-form.ts";
 import type { Check, UpdateResult } from "../update.ts";
 import { mountGallery } from "./gallery.ts";
 import { TOOLS } from "../../core/mcp/tool-specs.ts";
@@ -65,6 +68,21 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
   });
 
   mountGallery(app, { ws: m.ws, readConfig: ctx.readConfig, renderer: m.renderer, previewDir: m.previewDir, examplesDir: m.examplesDir });
+
+  // ---- the brand on its own (screen «Tu marca»): the person's, the agent has no tool for it ----
+  const brandNow = makeTemplates(m.ws, ctx.readConfig);
+  app.get("/api/brand", (c) => c.json({ brand: brandNow.brand(), overridden: styleSummary(brandNow.brand(), brandNow.globalCss()).fromGlobal }));
+  app.put("/api/brand", async (c) => {
+    const next = parseBrand(await c.req.json().catch(() => null), brandNow.brand());
+    if ("error" in next) return c.json({ error: next.error }, 422);
+    const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
+    const files: Record<string, string> = { "config/brand.json": json(next) };
+    // The setup answers follow, so running the setup again does not bring the old colours back.
+    const answers = ctx.readAnswers() as Record<string, unknown> | null;
+    if (answers) files["config/answers.json"] = json({ ...answers, colorPrimary: next.colors.primary, colorAccent: next.colors.accent, colorBg: next.colors.background, colorText: next.colors.text, font: next.font, logo: next.logo ?? "" });
+    ctx.writeFiles(files);
+    return c.json({ ok: true });
+  });
 
   app.get("/api/agent-setup", (c) => c.json(m.setup ?? null));
 

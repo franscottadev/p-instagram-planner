@@ -10,6 +10,8 @@ Cuando pidas un cambio de fondo, tipografía o colores, tu agente te pregunta si
 
 Arriba de **Plantillas**, «Tu estilo» muestra los colores y la tipografía que se usan hoy, cuáles vienen del estilo global y qué plantillas tienen estilo propio.
 
+Los colores, la tipografía y el logo de tu marca se cambian en **Plantillas → Tu estilo → Cambiar los colores de la marca** (o desde **Configuración → Tu marca**).
+
 Vale para las imágenes que se generen desde ese momento; las ya hechas no cambian.
 
 ## Las plantillas

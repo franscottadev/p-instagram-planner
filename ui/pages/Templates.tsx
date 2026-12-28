@@ -24,7 +24,7 @@ function YourStyle({ data, remove }: { data: Awaited<ReturnType<typeof api.templ
       </div>
       {style.other && <p className="mute">El estilo global también cambia otras cosas (fondos, márgenes, formas): se ven en las muestras.</p>}
       {data.globalStyle && <details><summary className="mute">Ver el código del estilo global</summary><pre style={{ whiteSpace: "pre-wrap" }}>{style.css}</pre></details>}
-      <p className="mute">{own.length ? <>Con estilo propio: {own.map((t, i) => <span key={t.id}>{i ? ", " : ""}<a href={`#/plantillas/${t.id}`}>{t.name}</a></span>)}.</> : "Ninguna plantilla tiene estilo propio."} <a href="#/asistente">Cambiar los colores de la marca</a></p>
+      <p className="mute">{own.length ? <>Con estilo propio: {own.map((t, i) => <span key={t.id}>{i ? ", " : ""}<a href={`#/plantillas/${t.id}`}>{t.name}</a></span>)}.</> : "Ninguna plantilla tiene estilo propio."} <a href="#/marca">Cambiar los colores de la marca</a></p>
     </div>
   );
 }
