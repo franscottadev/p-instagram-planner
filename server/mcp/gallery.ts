@@ -6,7 +6,7 @@ import type { Context, Hono } from "hono";
 import type { PlannerConfig } from "../../core/config.ts";
 import { FORMATS, TEMPLATE_ID_RE, previewData } from "../../core/template.ts";
 import type { Renderer } from "../renderer.ts";
-import { exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
+import { GLOBAL_CSS, exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
 import type { Workspace } from "./workspace.ts";
 
 /** Stands in for a photo the template requires. */
@@ -38,10 +38,10 @@ export function mountGallery(app: Hono, d: { ws: Workspace; readConfig: () => Pl
     const factory = exampleIds(d.examplesDir);
     const own = templates.ids();
     const mine = [];
-    for (const id of own) mine.push({ ...(await describe(id, templates.load(id))), factory: factory.includes(id) });
+    for (const id of own) mine.push({ ...(await describe(id, templates.load(id))), factory: factory.includes(id), own: d.ws.exists(`plantillas/${id}/propio.css`) });
     const examples = [];
     for (const id of factory) if (!own.includes(id)) examples.push(await describe(id, example(id)));
-    return c.json({ templates: mine, examples, canRender: !!d.renderer });
+    return c.json({ templates: mine, examples, canRender: !!d.renderer, globalStyle: d.ws.exists(GLOBAL_CSS) });
   });
 
   /** `key` names the cache file, so an example and the person's copy do not push each other out. */
@@ -76,6 +76,12 @@ export function mountGallery(app: Hono, d: { ws: Workspace; readConfig: () => Pl
   });
 
   // The person's clicks: the agent has no tool for these.
+  const dropStyle = (c: Context, rel: string) => (d.ws.removeStyle(rel) ? c.json({ ok: true }) : c.json({ error: "No hay un estilo para quitar." }, 404));
+  app.post("/api/styles/global/remove", (c) => dropStyle(c, GLOBAL_CSS));
+  app.post("/api/templates/:id/own-style/remove", (c) => {
+    const id = c.req.param("id");
+    return TEMPLATE_ID_RE.test(id) ? dropStyle(c, `plantillas/${id}/propio.css`) : c.json({ error: "Plantilla inválida." }, 404);
+  });
   app.post("/api/templates/examples/:id/add", (c) => {
     const id = c.req.param("id");
     if (!exampleIds(d.examplesDir).includes(id)) return c.json({ error: "No existe esa plantilla de ejemplo." }, 404);

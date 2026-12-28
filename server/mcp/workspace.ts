@@ -59,6 +59,16 @@ export class Workspace {
     } catch { /* missing or not JSON: leave it */ }
   }
 
+  /** Takes a style file out of plantillas/, keeping it in the history. */
+  removeStyle(rel: string): boolean {
+    const r = this.resolve(rel);
+    if ("error" in r || !existsSync(r.abs)) return false;
+    const to = join(this.historyDir, "estilos-quitados");
+    mkdirSync(to, { recursive: true });
+    renameSync(r.abs, join(to, `${Date.now()}-${r.rel.split("/").slice(1).join("-")}`));
+    return true;
+  }
+
   /** Adds a new binary file (imported media). Never replaces one. */
   add(input: unknown, bytes: Buffer): { rel: string } | { error: string } {
     const r = this.resolve(input);

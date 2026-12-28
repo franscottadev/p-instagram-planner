@@ -139,6 +139,7 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
         return done({ from: r.from, to: r.to });
       }
       case "fs_overwrite":
+      case "style_overwrite":
       case "template_overwrite": {
         const files = prop.kind === "fs_overwrite" ? { [pl.path as string]: pl.content as string } : (pl.files as Record<string, string>);
         for (const [path, content] of Object.entries(files)) {

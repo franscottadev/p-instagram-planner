@@ -228,3 +228,34 @@ test("example templates are offered, not installed; the person adds and removes 
   assert.equal((await t.req("/api/templates/mia/remove", {})).status, 404);
   t.done();
 });
+
+test("style layers: global reaches every template, a template's own style wins over it", async () => {
+  const t = setup();
+  const first = await t.tool("style_save", { css: ":root{--color-primary:#0a5}" });
+  assert.ok(!first.isError && !first.proposalId, first.content);
+  assert.equal(first.images?.length, 3);
+  await t.tool("fs_write", { path: "plantillas/portada/propio.css", content: ":root{--color-primary:#f00}" });
+  t.jobs.length = 0;
+  await t.tool("template_render", { id: "x", slides: [{ template: "portada", data: { titulo: "Hola" } }, { template: "lista", data: { titulo: "Pasos", puntos: ["uno"] } }] });
+  const [portada, lista] = t.jobs.map((j) => j.html);
+  assert.ok(portada.indexOf("h1 {") < portada.indexOf("#0a5") && portada.indexOf("#0a5") < portada.indexOf("#f00"));
+  assert.ok(lista.includes("#0a5") && !lista.includes("#f00"));
+  assert.match((await t.tool("get_brand")).content, /Estilo global: activo[\s\S]*Con estilo propio: portada/);
+
+  // Another session: replacing it needs the person's click.
+  const again = await t.json(t.req("/api/mcp/tool", { session: "session-9999", name: "style_save", input: { css: ":root{--color-primary:#00f}" } }));
+  assert.ok(again.proposalId, again.content);
+  assert.match(readFileSync(join(t.root, "plantillas", "global.css"), "utf8"), /#0a5/);
+  assert.equal((await t.req(`/api/proposals/${again.proposalId}/accept`, {})).status, 200);
+  assert.match(readFileSync(join(t.root, "plantillas", "global.css"), "utf8"), /#00f/);
+
+  assert.ok((await t.tool("style_save", { css: "body{background:url(https://example.com/x.png)}" })).isError);
+  const list = await t.json(t.req("/api/templates"));
+  assert.equal(list.globalStyle, true);
+  assert.equal(list.templates.find((x: any) => x.id === "portada").own, true);
+  assert.equal((await t.req("/api/templates/portada/own-style/remove", {})).status, 200);
+  assert.equal((await t.req("/api/styles/global/remove", {})).status, 200);
+  assert.equal((await t.req("/api/styles/global/remove", {})).status, 404);
+  assert.equal(readdirSync(join(t.base, "historial", "estilos-quitados")).length, 2);
+  t.done();
+});

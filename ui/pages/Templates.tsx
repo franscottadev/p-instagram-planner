@@ -12,9 +12,9 @@ export function Templates({ id }: { id?: string }) {
   const [err, setErr] = useState("");
   const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState(false);
+  const [removing, setRemoving] = useState(""); // which button waits for its second click
   const load = () => api.templates().then(setData).catch((e) => setErr((e as Error).message));
-  useEffect(() => { setRemoving(false); load(); }, [id]);
+  useEffect(() => { setRemoving(""); load(); }, [id]);
   const change = (f: () => Promise<unknown>) => { setBusy(true); setErr(""); f().catch((e) => setErr((e as Error).message)).then(load).finally(() => setBusy(false)); };
 
   if (!data) return err ? <div className="banner bad">{err}</div> : <p className="mute">Cargando…</p>;
@@ -22,6 +22,9 @@ export function Templates({ id }: { id?: string }) {
     : !data.canRender ? <div className="tpl-none mute">La muestra se ve en la app de escritorio.</div>
     : <img loading="lazy" src={previewUrl(t, example)} alt={`Muestra de ${t.name}`} style={{ aspectRatio: `${t.width} / ${t.height}` }} />;
 
+  const twice = (key: string, label: string, act: () => Promise<unknown>) => (
+    <button disabled={busy} onClick={() => { if (removing !== key) return setRemoving(key); setRemoving(""); change(act); }}>{removing === key ? `Confirmar: ${label.toLowerCase()}` : label}</button>
+  );
   const mine = id ? data.templates.find((t) => t.id === id) : undefined;
   const one = mine ?? (id ? data.examples.find((t) => t.id === id) : undefined);
   if (one) {
@@ -35,11 +38,13 @@ export function Templates({ id }: { id?: string }) {
             <p>{one.description}</p>
             <p className="mute">{one.format ? FORMAT[one.format] : ""} · {one.width}×{one.height} · nombre interno: {one.id}</p>
             {one.fields && <><h3>Qué podés cambiar</h3><ul>{Object.entries(one.fields).map(([k, f]) => <li key={k}><b>{k}</b> <span className="mute">{f.type === "image" ? "foto" : f.type === "list" ? "lista" : "texto"}{f.required ? "" : " (opcional)"}{f.description ? `: ${f.description}` : ""}</span></li>)}</ul></>}
+            {mine?.own && <p className="mute"><span className="pill">Estilo propio</span> Tiene cambios solo suyos, que ganan sobre el estilo global.</p>}
             {err && <div className="banner bad">{err}</div>}
             {mine ? (
               <div className="row">
                 <button className="primary" onClick={() => navigator.clipboard.writeText(ask(one)).then(() => setCopied(one.id))}>{copied === one.id ? "Copiado: pegalo a tu agente" : "Copiar pedido para tu agente"}</button>
-                {mine.factory && <button disabled={busy} onClick={() => (removing ? change(() => api.removeTemplate(one.id)) : setRemoving(true))}>{removing ? "Confirmar: quitar" : "Quitar"}</button>}
+                {mine.factory && twice("template", "Quitar", () => api.removeTemplate(one.id))}
+                {mine.own && twice("own", "Quitar estilo propio", () => api.removeOwnStyle(one.id))}
               </div>
             ) : <button className="primary" disabled={busy} onClick={() => change(() => api.addExample(one.id))}>Agregar a mis plantillas</button>}
           </div>
@@ -56,6 +61,7 @@ export function Templates({ id }: { id?: string }) {
       <b>{t.name}</b>
       <span className="mute">{t.description}</span>
       {t.format && <span className="pill">{FORMAT[t.format]}</span>}
+      {t.own && <span className="pill">Estilo propio</span>}
       {example && <button disabled={busy} onClick={(e) => { e.preventDefault(); change(() => api.addExample(t.id)); }}>Agregar</button>}
     </a>
   );
@@ -65,6 +71,7 @@ export function Templates({ id }: { id?: string }) {
       <p className="mute">Así se ven, con tu marca y textos de ejemplo. Decile a tu agente el nombre de la que quieras, o pedile una nueva. <a href="#/ayuda/plantillas">Cómo funcionan</a></p>
       {err && <div className="banner bad">{err}</div>}
       <div className="tabs">{["", ...formats].map((f) => <button key={f} className={format === f ? "on" : ""} onClick={() => setFormat(f)}>{f ? FORMAT[f] : "Todas"}</button>)}</div>
+      {data.globalStyle && <div className="card row"><span className="grow"><b>Estilo global activo:</b> <span className="mute">se aplica a todas las plantillas. Pedile a tu agente cambios «en todas».</span></span>{twice("global", "Quitar estilo global", api.removeGlobalStyle)}</div>}
       <h2>Las tuyas</h2>
       {!show(data.templates).length && <div className="card mute">Todavía no hay. Agregá alguna de ejemplo o pedile a tu agente que diseñe una.</div>}
       <div className="tpl-grid">{show(data.templates).map((t) => card(t, false))}</div>

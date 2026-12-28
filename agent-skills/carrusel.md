@@ -15,7 +15,7 @@ Numerá los slides y dejá el usuario en cada uno. Las plantillas ya lo hacen co
 ## Pasos
 1. Aclará tema y objetivo si falta. Datos del negocio: solo de `catalog_search` o de la persona.
 2. Mostrá el texto slide por slide y esperá el visto bueno antes de generar.
-3. `template_list`: nombrale a la persona las plantillas que sirven (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija o pida una nueva ([plantillas.md](plantillas.md)). Si no tiene ninguna de ese formato, nombrá las de ejemplo de `get_brand` para que las agregue, u ofrecé diseñar una. Proponé cuál para la tapa, los interiores y el cierre; todas del mismo formato.
+3. `template_list`: nombrale a la persona las plantillas que sirven (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija o pida una nueva ([plantillas.md](plantillas.md)). Si no tiene ninguna de ese formato, nombrá las de ejemplo de `get_brand` para que las agregue, u ofrecé diseñar una. Si pide cambiar el look, preguntá primero si es solo en esa plantilla o en todas. Proponé cuál para la tapa, los interiores y el cierre; todas del mismo formato.
 4. `template_render` y mirá cada imagen. Corregí desbordes y cortes.
 5. Caption con [caption.md](caption.md) (acá el caption trabaja), `lint_copy`, y `create_draft` con los archivos en orden. La persona lo acepta en la app.
 

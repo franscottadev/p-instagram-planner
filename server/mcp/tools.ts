@@ -16,12 +16,12 @@ import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { buildBrief } from "../../core/mcp/brief.ts";
 import { probeVideo, videoProblems } from "../../core/video.ts";
 import { QUESTIONS, SECTIONS, buildFiles, validate as validateAnswers, visible, type Answers } from "../../core/wizard-spec.ts";
-import { MAX_SLIDES, TEMPLATE_ID_RE, checkData, previewData, validateManifest, type Format } from "../../core/template.ts";
+import { MAX_SLIDES, TEMPLATE_ID_RE, checkData, previewData, validateManifest, styleProblems, fixedText, type Format } from "../../core/template.ts";
 import type { Renderer } from "../renderer.ts";
 import { getPost, listPosts } from "../posts.ts";
 import { addChange, addProposal, createdInSession, recentProposals } from "./store.ts";
 import type { Workspace } from "./workspace.ts";
-import { exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
+import { GLOBAL_CSS, exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
 import type { Check, UpdateResult } from "../update.ts";
 
 export type ToolDeps = {
@@ -205,7 +205,7 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       const mine = listDir("plantillas").filter((e) => e.type === "dir").flatMap((e) => { const t = loadTemplate(e.name); return "error" in t ? [] : [{ id: e.name, name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
       const own = listDir("plantillas").map((e) => e.name);
       const examples = exampleIds(deps.examplesDir).filter((id) => !own.includes(id)).flatMap((id) => { const t = templates.parse(id, readExample(deps.examplesDir, id)); return "error" in t ? [] : [{ name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
-      return { content: buildBrief({ config: cfg, configured: deps.isConfigured(), today: dayKeyOf(deps.now()), weekday: new Intl.DateTimeFormat("es", { weekday: "long", timeZone: cfg.timezone }).format(deps.now()), voice: textOf("config/voice.md"), business: textOf("config/business.md"), playbooks, templates: mine, examples }) };
+      return { content: buildBrief({ config: cfg, configured: deps.isConfigured(), today: dayKeyOf(deps.now()), weekday: new Intl.DateTimeFormat("es", { weekday: "long", timeZone: cfg.timezone }).format(deps.now()), voice: textOf("config/voice.md"), business: textOf("config/business.md"), playbooks, templates: mine, examples, styles: { global: ws.exists(GLOBAL_CSS), own: own.filter((id) => ws.exists(`plantillas/${id}/propio.css`)) } }) };
     },
     template_list() {
       const out = listDir("plantillas").filter((e) => e.type === "dir").map((e) => {
@@ -219,7 +219,8 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       if (!TEMPLATE_ID_RE.test(id)) return fail("El id usa minúsculas, números y guiones (ej. portada-oscura).");
       const v = validateManifest(i.manifest);
       if ("errors" in v) return fail(`El manifest no es válido:\n- ${v.errors.join("\n- ")}`);
-      const problems = templates.problems({ manifest: v.manifest, html, css });
+      const own = textOf(`plantillas/${id}/propio.css`);
+      const problems = templates.problems({ manifest: v.manifest, html, css, own });
       if (problems.length) return fail(`La plantilla no se guardó:\n- ${problems.join("\n- ")}`);
       const files: [string, string][] = [[`plantillas/${id}/plantilla.json`, JSON.stringify(v.manifest, null, 2) + "\n"], [`plantillas/${id}/index.html`, html], [`plantillas/${id}/style.css`, css]];
       if (files.some(([p]) => ws.exists(p) && !createdInSession(db, sessionId, p))) {
@@ -233,9 +234,34 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
       const saved = `Plantilla «${id}» guardada en plantillas/${id}/.`;
       if (!deps.renderer) return { content: `${saved} ${NO_RENDERER}` };
       try {
-        const r = await renderOne({ manifest: v.manifest, html, css }, previewData(v.manifest), 1, 1);
+        const r = await renderOne({ manifest: v.manifest, html, css, own }, previewData(v.manifest), 1, 1);
         return { content: `${saved} Muestra con textos de ejemplo adjunta.${r.warnings.length ? `\nRevisá:\n- ${r.warnings.join("\n- ")}` : ""}`, images: [await small(r.jpeg)] };
       } catch (e) { return fail(`${saved} Pero no se pudo generar la muestra: ${(e as Error).message}`); }
+    },
+    async style_save(i) {
+      const css = str(i.css);
+      if (!css.trim()) return fail("El estilo está vacío. Para sacarlo, la persona usa «Quitar» en la pantalla «Plantillas».");
+      const problems = [...styleProblems(css, "global.css"), ...lintCopy(fixedText("", css), rules())];
+      if (problems.length) return fail(`El estilo no se guardó:\n- ${problems.join("\n- ")}`);
+      // Up to three of theirs (or of the examples), so the change can be judged before and after accepting.
+      let shown = templates.ids().flatMap((id) => { const t = loadTemplate(id); return "error" in t ? [] : [t]; });
+      if (!shown.length) shown = exampleIds(deps.examplesDir).flatMap((id) => { const t = templates.parse(id, readExample(deps.examplesDir, id)); return "error" in t ? [] : [t]; });
+      const images: { mime: string; data: string }[] = [];
+      if (deps.renderer) {
+        try {
+          for (const t of shown.slice(0, 3)) images.push(await small((await templates.renderPage(deps.renderer, t, await templates.page(t, previewData(t.manifest), 1, 1, css))).jpeg));
+        } catch (e) { return fail(`No se pudo dibujar con ese estilo: ${(e as Error).message}`); }
+      }
+      const withOwn = templates.ids().filter((id) => ws.exists(`plantillas/${id}/propio.css`));
+      const note = withOwn.length ? ` Con estilo propio, que sigue ganando: ${withOwn.join(", ")}; preguntá si también cambian.` : "";
+      if (ws.exists(GLOBAL_CSS) && !createdInSession(db, sessionId, GLOBAL_CSS)) {
+        const r = card("style_overwrite", { files: { [GLOBAL_CSS]: css } }, `Ya hay un estilo global: pedí permiso para cambiarlo en todas las plantillas.${note}`);
+        return { ...r, images };
+      }
+      const w = ws.write(GLOBAL_CSS, css);
+      if ("error" in w) return fail(w.error);
+      logWrite(w.rel, w.existed, w.snapshot);
+      return { content: `Estilo global guardado: vale para todas las plantillas.${note}${images.length ? " Muestras adjuntas." : ""}`, images };
     },
     async template_render(i) {
       const id = str(i.id);

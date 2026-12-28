@@ -46,7 +46,7 @@ function ChangeRow({ c, onDone, onErr }: { c: AgentChange; onDone: () => void; o
 }
 
 const STATUS: Record<string, string> = { accepted: "Aceptado", rejected: "Rechazado", failed: "No se pudo" };
-const TITLE: Record<string, string> = { schedule_post: "Programar un post", unschedule_post: "Volver un post a borrador", fs_delete: "Borrar un archivo", fs_move: "Mover un archivo", fs_overwrite: "Reemplazar un archivo", template_overwrite: "Reemplazar una plantilla", setup_business: "Cambiar la configuración del negocio", update_app: "Actualizar la app" };
+const TITLE: Record<string, string> = { schedule_post: "Programar un post", unschedule_post: "Volver un post a borrador", fs_delete: "Borrar un archivo", fs_move: "Mover un archivo", fs_overwrite: "Reemplazar un archivo", template_overwrite: "Reemplazar una plantilla", setup_business: "Cambiar la configuración del negocio", update_app: "Actualizar la app", style_overwrite: "Cambiar el estilo de todas las plantillas" };
 const isVideo = (f: string) => /\.(mp4|mov)$/i.test(f);
 
 /** The post a schedule card talks about, as it will look. */
@@ -80,6 +80,7 @@ function ProposalCard({ p, account, onDone, onErr }: { p: AgentProposal; account
       {p.kind === "fs_overwrite" && <div><code>{pl.path}</code> <span className="mute">· ya existía; se guarda una copia.</span><details><summary className="mute">Ver el contenido nuevo</summary><pre style={{ whiteSpace: "pre-wrap" }}>{pl.content}</pre></details></div>}
       {p.kind === "template_overwrite" && <div><code>plantillas/{pl.id}/</code> <span className="mute">· ya existía; se guarda una copia.</span></div>}
       {p.kind === "update_app" && <><ul>{(pl.changes as string[]).slice(0, 10).map((c, i) => <li key={i}>{c}</li>)}</ul><div className="mute">La app se cierra, se actualiza y vuelve a abrir sola (unos minutos). Antes guarda una copia de tus datos.</div></>}
+      {p.kind === "style_overwrite" && <div><span className="mute">Se aplica a todas las plantillas; se guarda una copia del estilo actual.</span><details><summary className="mute">Ver el estilo nuevo</summary><pre style={{ whiteSpace: "pre-wrap" }}>{pl.files["plantillas/global.css"]}</pre></details></div>}
       {p.kind === "setup_business" && <details><summary className="mute">Ver lo que se va a escribir</summary><pre style={{ whiteSpace: "pre-wrap" }}>{Object.entries(pl.files as Record<string, string>).map(([f, t]) => `--- ${f}\n${t}`).join("\n")}</pre></details>}
       {p.status === "pending" ? (
         <div className="row" style={{ marginTop: 8 }}>

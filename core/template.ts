@@ -22,6 +22,7 @@ export const TEMPLATE_HELP = [
   "index.html: solo el contenido del <body>. {{campo}} inserta texto; {{#campo}}…{{/campo}} se muestra si hay valor (en listas se repite y {{.}} es cada ítem); {{^campo}}…{{/campo}} si no hay.",
   "Siempre disponibles: {{business}}, {{handle}}, {{logo}}, {{page}}, {{total}}.",
   "style.css: el lienzo es el body, con el tamaño del formato. Variables de marca: --color-primary, --color-accent, --color-background, --color-text, --font.",
+  "Capas de estilo (cada una pisa a la anterior): style.css de la plantilla, plantillas/global.css (estilo de TODAS, con style_save) y plantillas/<id>/propio.css (solo esa, con fs_write). Ante un cambio de fondo, tipografía o colores preguntá antes: ¿solo esta plantilla o todas?",
   "Imágenes fijas en CSS: url(\"asset:assets/textura.png\"). Fuentes: la de la marca ya está cargada; otras de Google Fonts con @import.",
   "Sin scripts, sin recursos de internet (salvo Google Fonts). En historias, dejá libres 250 px arriba y 340 px abajo.",
 ].join("\n");
@@ -90,6 +91,14 @@ export function checkData(manifest: Manifest, data: Record<string, unknown>, rul
   return out;
 }
 
+/** Why a stylesheet shared by templates (global.css, propio.css) is not accepted. */
+export function styleProblems(css: string, file: string): string[] {
+  const out: string[] = [];
+  if (REMOTE_CSS.test(css)) out.push(`${file}: solo se pueden cargar recursos de Google Fonts desde internet.`);
+  if (/<\s*\/\s*style/i.test(css)) out.push(`${file} no puede cerrar etiquetas.`);
+  return out;
+}
+
 /** The words written into the template itself (not fields), so the content rules apply to them too. */
 export function fixedText(html: string, css: string): string {
   const inHtml = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]*>/g, " ").replace(/\{\{[^}]*\}\}/g, " ");
@@ -127,7 +136,7 @@ export function fill(template: string, vars: Record<string, string | string[] | 
  * One self-contained page. `vars` already holds data plus built-ins, with images as data URLs; `css` already has its
  * asset: references inlined. The CSP blocks scripts and every network request except Google Fonts.
  */
-export function buildDocument(i: { format: Format; html: string; css: string; vars: Record<string, string | string[] | undefined>; brand: Brand }): string {
+export function buildDocument(i: { format: Format; html: string; css: string; layers?: string[]; vars: Record<string, string | string[] | undefined>; brand: Brand }): string {
   const { width, height } = FORMATS[i.format];
   const c = i.brand.colors;
   const font = i.brand.font.replace(/[^A-Za-z0-9 ]/g, "");
@@ -143,7 +152,7 @@ html,body{width:${width}px;height:${height}px;overflow:hidden}
 body{background:var(--color-background);color:var(--color-text);font-family:var(--font);position:relative}
 </style>
 <style>
-${i.css}
+${[i.css, ...(i.layers ?? []).filter(Boolean)].join("\n</style>\n<style>\n")}
 </style></head><body>
 ${fill(i.html, i.vars)}
 </body></html>`;

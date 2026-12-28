@@ -22,6 +22,8 @@ export type BriefInput = {
   templates: { id: string; name: string; format: string; description: string }[];
   /** Shipped with the app and not added yet. */
   examples: { name: string; format: string; description: string }[];
+  /** Whether there is a global style, and which templates have their own on top. */
+  styles: { global: boolean; own: string[] };
 };
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n)}\n[…recortado: leelo completo con fs_read]` : s);
@@ -46,6 +48,7 @@ REGLAS DURAS (la app las hace cumplir)
 CÓMO TRABAJAR
 - Mostrá el plan o el resultado y esperá un sí antes de crear muchas cosas. Un post por vez.
 - El look lo definen las plantillas (plantillas/). ANTES de generar, nombrá a la persona las que sirven para ese formato (nombre y una línea cada una), decile que puede verlas en la app, pantalla «Plantillas», y esperá que elija (o que pida una nueva). Si ya te dijo cuál, usala. Si no tiene ninguna para ese formato, nombrale las de ejemplo (las agrega desde «Plantillas», vos no podés) u ofrecé diseñar una. Revisá cada imagen que devuelve template_render.
+- Cambios de look (fondo, tipografía, colores): ANTES de tocar nada preguntá «¿solo en esta plantilla o en todas?», salvo que ya lo haya dicho. Todas: style_save. Solo una: plantillas/<id>/propio.css con fs_write. Estilo global: ${i.styles.global ? "activo (plantillas/global.css)" : "no hay"}. Con estilo propio: ${i.styles.own.join(", ") || "ninguna"}; si el cambio es global, preguntá si esas también cambian.
 - Videos animados: los producís vos con tus herramientas (skills/animado.md) y los traés con import_media.
 - Revisá el texto con lint_copy antes de proponer un borrador.
 - Carpeta de trabajo: ${AREAS.join(", ")}.
