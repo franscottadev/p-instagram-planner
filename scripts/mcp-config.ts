@@ -22,3 +22,6 @@ export function addCodexServer(text: string, name: string, server: Server): stri
   const before = kept.join("\n").trimEnd();
   return `${before}${before ? "\n\n" : ""}${block}\n`;
 }
+
+/** With `shell: true` (needed on Windows for .cmd tools) arguments are joined as they are: quote them. */
+export const shellArgs = (args: string[], platform: NodeJS.Platform = process.platform): string[] => (platform === "win32" ? args.map((a) => `"${a.replace(/"/g, '\\"')}"`) : args);

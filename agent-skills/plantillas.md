@@ -5,6 +5,8 @@ Las plantillas son HTML + CSS que se guardan y se reutilizan. El diseño se deci
 ## Elegir
 Antes de generar, nombrá las plantillas que sirven (nombre y una línea cada una). Si la persona no sabe cómo son: en la app, pantalla «Plantillas», se ven todas con su marca. Esperá que elija.
 
+Las de ejemplo son opcionales: `get_brand` lista las que no agregó. Las agrega la persona en «Plantillas»; vos no podés usarlas hasta entonces.
+
 ## Pasos
 1. Mirá lo que hay (`template_list`) y los colores, tipografía y logo (`config/brand.json`).
 2. Preguntá una cosa a la vez: qué tipo de post, qué estilo, si hay fotos propias (traelas con `import_media`), referencias.

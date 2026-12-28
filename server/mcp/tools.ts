@@ -21,7 +21,7 @@ import type { Renderer } from "../renderer.ts";
 import { getPost, listPosts } from "../posts.ts";
 import { addChange, addProposal, createdInSession, recentProposals } from "./store.ts";
 import type { Workspace } from "./workspace.ts";
-import { makeTemplates, type Template } from "./templates.ts";
+import { exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
 import type { Check, UpdateResult } from "../update.ts";
 
 export type ToolDeps = {
@@ -34,6 +34,8 @@ export type ToolDeps = {
   writeFiles(files: Record<string, string>): void;
   loadCatalog(): Promise<{ items: CatalogItem[]; skipped: number; source: string }>;
   renderer: Renderer | null;
+  /** Templates shipped with the app, which the person may add. */
+  examplesDir: string;
   connections(): { instagram: boolean; media: boolean; publishing: boolean };
   /** Desktop app only. */
   update?: { check(): Promise<Check>; last(): UpdateResult | null };
@@ -200,8 +202,10 @@ export function makeTools(deps: ToolDeps, sessionId: string) {
     get_brand() {
       const cfg = deps.readConfig();
       const playbooks = guides();
-      const templates = listDir("plantillas").filter((e) => e.type === "dir").flatMap((e) => { const t = loadTemplate(e.name); return "error" in t ? [] : [{ id: e.name, name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
-      return { content: buildBrief({ config: cfg, configured: deps.isConfigured(), today: dayKeyOf(deps.now()), weekday: new Intl.DateTimeFormat("es", { weekday: "long", timeZone: cfg.timezone }).format(deps.now()), voice: textOf("config/voice.md"), business: textOf("config/business.md"), playbooks, templates }) };
+      const mine = listDir("plantillas").filter((e) => e.type === "dir").flatMap((e) => { const t = loadTemplate(e.name); return "error" in t ? [] : [{ id: e.name, name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
+      const own = listDir("plantillas").map((e) => e.name);
+      const examples = exampleIds(deps.examplesDir).filter((id) => !own.includes(id)).flatMap((id) => { const t = templates.parse(id, readExample(deps.examplesDir, id)); return "error" in t ? [] : [{ name: t.manifest.name, format: t.manifest.format, description: t.manifest.description || t.manifest.name }]; });
+      return { content: buildBrief({ config: cfg, configured: deps.isConfigured(), today: dayKeyOf(deps.now()), weekday: new Intl.DateTimeFormat("es", { weekday: "long", timeZone: cfg.timezone }).format(deps.now()), voice: textOf("config/voice.md"), business: textOf("config/business.md"), playbooks, templates: mine, examples }) };
     },
     template_list() {
       const out = listDir("plantillas").filter((e) => e.type === "dir").map((e) => {

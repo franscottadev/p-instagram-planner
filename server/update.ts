@@ -19,7 +19,7 @@ export function toolPath(env = process.env, home = homedir()): string {
 }
 
 export const run: Run = (cmd, args, cwd) => new Promise((resolve, reject) => {
-  execFile(cmd, args, { cwd, timeout: 600_000, maxBuffer: 16 * 1024 * 1024, shell: process.platform === "win32" && cmd === "npm", env: { ...process.env, PATH: toolPath(), GIT_TERMINAL_PROMPT: "0" } },
+  execFile(cmd, args, { cwd, windowsHide: true, timeout: 600_000, maxBuffer: 16 * 1024 * 1024, shell: process.platform === "win32" && cmd === "npm", env: { ...process.env, PATH: toolPath(), GIT_TERMINAL_PROMPT: "0" } },
     (e, out, err) => (e ? reject(new Error(`${cmd} ${args.join(" ")}: ${(err || e.message).trim().split("\n").slice(-3).join(" ")}`)) : resolve(out.trim())));
 });
 
@@ -84,6 +84,8 @@ export async function applyUpdate(dir: string, homes: string[], sh: Run = run, n
     return { ok: true, message: `Actualizado (${check.changes.length} cambios).`, from, to, at };
   } catch (e) {
     let message = `No se pudo actualizar: ${(e as Error).message}`;
+    // On Windows a running agent keeps the app's executable locked.
+    if (process.platform === "win32" && /npm install/.test(message)) message += " Cerrá también tu agente y probá de nuevo.";
     if (moved) {
       // Safe: the tree had no edits of its own (checked above).
       try { await sh("git", ["reset", "--hard", from], dir); await install(); message += " Se volvió a la versión anterior."; }

@@ -18,7 +18,9 @@ import { duePosts, pendingCounts, wakeCandidates } from "./posts.ts";
 import { APP_DIR, DATA_DIR, DB_FILE, ENV_PATH, HOME_DIR, appPath, configPath, homePath } from "./paths.ts";
 import { Workspace } from "./mcp/workspace.ts";
 import { electronRenderer, showInApp } from "./renderer.ts";
-import { agentSetup } from "./agent-setup.ts";
+import { agentSetup, electronBinary } from "./agent-setup.ts";
+import { ensureShortcut } from "./shortcut.ts";
+import { plannerHome } from "../mcp/client.ts";
 import { checkUpdate, currentVersion, isUpdating, lastResult, lock, toolPath } from "./update.ts";
 import { loadCatalog } from "../adapters/catalog/index.ts";
 
@@ -44,7 +46,7 @@ const scheduler = { running: false, lastTick: null as string | null };
 const workspace = new Workspace(HOME_DIR, join(DATA_DIR, "historial"));
 workspace.ensure();
 workspace.seedSkills(appPath("agent-skills"));
-workspace.seedTemplates(appPath("starter-templates"));
+workspace.refreshTemplates(appPath("starter-templates"));
 const RUNTIME_FILE = homePath("runtime.json"); // how the MCP bridge finds the running app
 
 // Only under the desktop shell (it can be closed and opened again); `npm start` users run «npm run update».
@@ -61,6 +63,11 @@ async function lookForUpdate() {
     checkedAt = new Date().toISOString();
   }
   return c;
+}
+// So an installation made from the source can be found and opened like any app. Only for the real data folder.
+if (DESKTOP && existsSync(appPath("node_modules", "electron")) && HOME_DIR === plannerHome({ ...process.env, PLANNER_HOME: undefined })) {
+  const bin = electronBinary(APP_DIR);
+  if (bin) ensureShortcut({ bin, appDir: APP_DIR }).catch((e) => console.error("No se pudo crear el acceso a la app:", e instanceof Error ? e.message : e));
 }
 if (DESKTOP) { void lookForUpdate(); setInterval(() => void lookForUpdate(), 24 * 60 * 60_000).unref(); }
 
@@ -84,6 +91,7 @@ const ctx: Ctx = {
   saveLogo: (bytes, ext) => { mkdirSync(configPath("brand"), { recursive: true }); const p = `config/brand/logo.${ext}`; writeFileSync(homePath(p), bytes); return p; },
   host: mediaHost,
   mcp: {
+    examplesDir: appPath("starter-templates"),
     previewDir: join(DATA_DIR, "previews"),
     ws: workspace,
     loadCatalog: () => loadCatalog(config),
@@ -111,7 +119,7 @@ function startUpdate() {
   if (isUpdating(HOME_DIR)) return;
   const out = openSync(homePath("update.log"), "w");
   const env: NodeJS.ProcessEnv = { ...process.env, PATH: toolPath(), PLANNER_HOME: HOME_DIR };
-  const child = spawn("node", ["--experimental-strip-types", appPath("scripts", "update.ts"), `--wait=${process.pid},${process.ppid}`, "--reopen"], { cwd: APP_DIR, detached: true, stdio: ["ignore", out, out], env });
+  const child = spawn("node", ["--experimental-strip-types", appPath("scripts", "update.ts"), `--wait=${process.pid},${process.ppid}`, "--reopen"], { cwd: APP_DIR, detached: true, windowsHide: true, stdio: ["ignore", out, out], env });
   child.on("error", (e) => console.error("No se pudo actualizar:", e.message));
   if (!child.pid) return;
   lock(HOME_DIR, child.pid);

@@ -23,16 +23,31 @@ export class Workspace {
     mkdirSync(this.historyDir, { recursive: true });
   }
 
-  /** Copies the starter templates shipped with the app into plantillas/; a template folder the person already has is left alone. */
-  seedTemplates(sourceDir: string): void {
+  /** The starter templates the person added get the example text shipped later, unless they edited them. */
+  refreshTemplates(sourceDir: string): void {
     if (!existsSync(sourceDir)) return;
     for (const d of readdirSync(sourceDir, { withFileTypes: true })) {
-      const to = join(this.root, "plantillas", d.name);
-      if (!d.isDirectory()) continue;
-      if (existsSync(to)) { this.addSample(join(sourceDir, d.name, "plantilla.json"), join(to, "plantilla.json")); continue; }
-      mkdirSync(to, { recursive: true });
-      for (const f of readdirSync(join(sourceDir, d.name))) copyFileSync(join(sourceDir, d.name, f), join(to, f));
+      if (d.isDirectory()) this.addSample(join(sourceDir, d.name, "plantilla.json"), join(this.root, "plantillas", d.name, "plantilla.json"));
     }
+  }
+
+  /** Copies one shipped template into plantillas/. A folder the person already has is left alone. */
+  addTemplate(sourceDir: string, id: string): boolean {
+    const to = join(this.root, "plantillas", id);
+    if (existsSync(to)) return false;
+    mkdirSync(to, { recursive: true });
+    for (const f of readdirSync(join(sourceDir, id))) copyFileSync(join(sourceDir, id, f), join(to, f));
+    return true;
+  }
+
+  /** Takes a template out of plantillas/. Nothing is deleted: the folder, with any change of theirs, goes to the history. */
+  removeTemplate(id: string): boolean {
+    const r = this.resolve(`plantillas/${id}`);
+    if ("error" in r || !existsSync(r.abs)) return false;
+    const to = join(this.historyDir, "plantillas-quitadas");
+    mkdirSync(to, { recursive: true });
+    renameSync(r.abs, join(to, `${id}-${Date.now()}`));
+    return true;
   }
 
   /** Gives an untouched starter template the example text shipped later; an edited manifest stays as it is. */

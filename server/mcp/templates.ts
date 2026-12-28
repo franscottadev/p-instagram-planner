@@ -1,4 +1,6 @@
 // Templates of the working folder: load, check, turn into one page and render. Shared by the agent's tools and the gallery.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import sharp from "sharp";
 import type { PlannerConfig } from "../../core/config.ts";
 import { lintCopy } from "../../core/copy-lint.ts";
@@ -18,16 +20,19 @@ export function makeTemplates(ws: Workspace, readConfig: () => PlannerConfig) {
     return "error" in l ? [] : l.filter((e) => e.type === "dir").map((e) => e.name);
   }
 
-  function load(id: string): Template | { error: string } {
+  /** `read` gives the text of one file of the template's folder; null when it is missing. */
+  function parse(id: string, read: (file: string) => string | null): Template | { error: string } {
     if (!TEMPLATE_ID_RE.test(id)) return { error: `Plantilla inválida: ${id}` };
-    const raw = ws.read(`plantillas/${id}/plantilla.json`);
-    if ("error" in raw) return { error: `No existe la plantilla «${id}» (template_list).` };
+    const raw = read("plantilla.json");
+    if (raw === null) return { error: `No existe la plantilla «${id}» (template_list).` };
     let json: unknown;
-    try { json = JSON.parse(raw.text); } catch { return { error: `plantillas/${id}/plantilla.json no es un JSON válido.` }; }
+    try { json = JSON.parse(raw); } catch { return { error: `plantillas/${id}/plantilla.json no es un JSON válido.` }; }
     const v = validateManifest(json);
     if ("errors" in v) return { error: `La plantilla «${id}» tiene problemas:\n- ${v.errors.join("\n- ")}` };
-    return { manifest: v.manifest, html: textOf(`plantillas/${id}/index.html`), css: textOf(`plantillas/${id}/style.css`) };
+    return { manifest: v.manifest, html: read("index.html") ?? "", css: read("style.css") ?? "" };
   }
+
+  const load = (id: string) => parse(id, (file) => { const r = ws.read(`plantillas/${id}/${file}`); return "error" in r ? null : r.text; });
 
   /** Why the app will not accept this template; empty when it is fine. */
   function problems(t: Template): string[] {
@@ -68,5 +73,14 @@ export function makeTemplates(ws: Workspace, readConfig: () => PlannerConfig) {
 
   const renderPage = (renderer: Renderer, t: Template, html: string) => renderer.render({ html, ...FORMATS[t.manifest.format], safeArea: t.manifest.format === "story" });
 
-  return { ids, load, problems, page, renderPage };
+  return { ids, load, parse, problems, page, renderPage };
 }
+
+/** Ids of the templates shipped with the app. */
+export function exampleIds(dir: string): string[] {
+  return existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && TEMPLATE_ID_RE.test(d.name)).map((d) => d.name).sort() : [];
+}
+
+export const readExample = (dir: string, id: string) => (file: string): string | null => {
+  try { return readFileSync(join(dir, id, file), "utf8"); } catch { return null; }
+};

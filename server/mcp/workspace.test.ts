@@ -126,7 +126,7 @@ test("old playbooks with no record are set aside, the person's own files stay", 
   done();
 });
 
-test("seedTemplates adds example text to untouched starters only", () => {
+test("refreshTemplates adds example text to untouched starters only", () => {
   const { base, root, ws, done } = setup();
   const src = join(base, "starters");
   for (const id of ["a", "b"]) {
@@ -136,7 +136,8 @@ test("seedTemplates adds example text to untouched starters only", () => {
   }
   writeFileSync(join(root, "plantillas", "a", "plantilla.json"), '{ "name": "N" }');
   writeFileSync(join(root, "plantillas", "b", "plantilla.json"), '{"name":"Mía"}');
-  ws.seedTemplates(src);
+  ws.refreshTemplates(src);
+  assert.ok(!existsSync(join(root, "plantillas", "c")));
   assert.match(readFileSync(join(root, "plantillas", "a", "plantilla.json"), "utf8"), /sample/);
   assert.doesNotMatch(readFileSync(join(root, "plantillas", "b", "plantilla.json"), "utf8"), /sample/);
   done();

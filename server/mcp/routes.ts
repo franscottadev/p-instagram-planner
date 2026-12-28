@@ -23,6 +23,8 @@ export type McpCtx = {
   ws: Workspace;
   loadCatalog: ToolDeps["loadCatalog"];
   renderer: Renderer | null;
+  /** The templates shipped with the app, offered in the gallery. */
+  examplesDir: string;
   /** Where the template previews are cached. */
   previewDir: string;
   /** How an agent on this computer starts the MCP server. */
@@ -39,7 +41,7 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
   const m = ctx.mcp!;
   const now = () => ctx.now?.() ?? new Date();
   const deps = (): ToolDeps => ({
-    db: ctx.db, ws: m.ws, now, isConfigured: ctx.isConfigured, readConfig: ctx.readConfig, writeFiles: ctx.writeFiles, loadCatalog: m.loadCatalog, renderer: m.renderer, update: m.update,
+    db: ctx.db, ws: m.ws, now, isConfigured: ctx.isConfigured, readConfig: ctx.readConfig, writeFiles: ctx.writeFiles, loadCatalog: m.loadCatalog, renderer: m.renderer, update: m.update, examplesDir: m.examplesDir,
     connections: () => { const s = servicesStatus(); return { instagram: !!s.find((x) => x.id === "instagram")?.configured, media: !!s.find((x) => x.id === "media")?.configured, publishing: publishEnabled() }; },
   });
 
@@ -62,7 +64,7 @@ export function mountMcp(app: Hono, ctx: Ctx): void {
     }
   });
 
-  mountGallery(app, { ws: m.ws, readConfig: ctx.readConfig, renderer: m.renderer, previewDir: m.previewDir });
+  mountGallery(app, { ws: m.ws, readConfig: ctx.readConfig, renderer: m.renderer, previewDir: m.previewDir, examplesDir: m.examplesDir });
 
   app.get("/api/agent-setup", (c) => c.json(m.setup ?? null));
 

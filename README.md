@@ -37,6 +37,8 @@ Trabajá siempre dentro de ese proyecto. Fuera de él, nombrá el planner en el 
 
 ## Usarlo
 
+La app se abre como cualquier otra: buscá **Instagram Planner** en Spotlight (Mac) o en el menú Inicio (Windows). Las plantillas de ejemplo son opcionales: agregalas desde la pantalla **Plantillas**.
+
 Hablale como a una persona:
 
 - «Planificá la semana.»

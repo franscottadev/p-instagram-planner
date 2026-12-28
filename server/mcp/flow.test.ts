@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -11,18 +11,19 @@ import { TOOLS } from "../../core/mcp/tool-specs.ts";
 import { fakeMp4 } from "../../core/video-fixture.ts";
 import { Workspace } from "./workspace.ts";
 import type { McpCtx } from "./routes.ts";
+import { exampleIds } from "./templates.ts";
 import type { RenderJob } from "../renderer.ts";
 
 const NOW = new Date("2026-12-17T12:00:00Z");
 process.env.PLANNER_MEDIA_DIR = mkdtempSync(join(tmpdir(), "flow-media-"));
 
-function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?: Ctx["updates"]; version?: Ctx["version"] } = {}) {
+function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?: Ctx["updates"]; version?: Ctx["version"]; templates?: boolean } = {}) {
   const base = mkdtempSync(join(tmpdir(), "flow-"));
   const root = join(base, "home");
   mkdirSync(root);
   const ws = new Workspace(root, join(base, "historial"));
   ws.ensure();
-  ws.seedTemplates("starter-templates");
+  if (opts.templates !== false) for (const id of exampleIds("starter-templates")) ws.addTemplate("starter-templates", id);
   const jobs: RenderJob[] = [];
   const written: Record<string, string>[] = [];
   let configured = opts.configured ?? true;
@@ -31,7 +32,7 @@ function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?
     writeFiles: (f) => { written.push(f); configured = true; }, readAnswers: () => null, saveLogo: () => "x", host: () => null, scheduler: { running: false, lastTick: null }, now: () => NOW,
     updates: opts.updates, version: opts.version,
     mcp: {
-      ws, update: opts.update, previewDir: join(base, "previews"), loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
+      ws, update: opts.update, examplesDir: "starter-templates", previewDir: join(base, "previews"), loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
       renderer: { render: async (job) => { jobs.push(job); return { jpeg: await sharp({ create: { width: job.width, height: job.height, channels: 3, background: "#336" } }).jpeg().toBuffer(), warnings: [] }; } },
     },
   };
@@ -203,5 +204,27 @@ test("the footer gets the version; checking on demand reports what it found", as
   assert.equal((await t.json(t.req("/api/update/check", {}))).upToDate, false);
   error = "sin red";
   assert.equal((await t.req("/api/update/check", {})).status, 409);
+  t.done();
+});
+
+test("example templates are offered, not installed; the person adds and removes them", async () => {
+  const t = setup({ templates: false });
+  const list = () => t.json(t.req("/api/templates"));
+  assert.deepEqual((await list()).templates, []);
+  assert.equal((await list()).examples.length, 9);
+  assert.match((await t.tool("get_brand")).content, /no agregó ni creó ninguna[\s\S]*DE EJEMPLO[\s\S]*«Portada»/);
+  assert.equal((await t.req("/api/templates/examples/portada/preview.jpg")).status, 200);
+  assert.equal((await t.req("/api/templates/examples/portada/add", {})).status, 200);
+  assert.equal((await t.req("/api/templates/examples/portada/add", {})).status, 409);
+  assert.equal((await t.req("/api/templates/examples/..%2Fx/add", {})).status, 404);
+  const after = await list();
+  assert.deepEqual(after.templates.map((x: any) => [x.id, x.factory]), [["portada", true]]);
+  assert.equal(after.examples.length, 8);
+  writeFileSync(join(t.root, "plantillas", "portada", "style.css"), "/* mío */");
+  assert.equal((await t.req("/api/templates/portada/remove", {})).status, 200);
+  assert.deepEqual((await list()).templates, []);
+  const kept = join(t.base, "historial", "plantillas-quitadas");
+  assert.equal(readFileSync(join(kept, readdirSync(kept)[0], "style.css"), "utf8"), "/* mío */");
+  assert.equal((await t.req("/api/templates/mia/remove", {})).status, 404);
   t.done();
 });

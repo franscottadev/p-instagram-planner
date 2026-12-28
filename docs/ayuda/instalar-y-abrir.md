@@ -28,6 +28,9 @@ Abajo de todo ves tu versión y cuándo se buscó por última vez; con **Buscar 
 
 Si la instalaste con un archivo `.dmg` o `.exe`, descargá la versión nueva.
 
+## Abrirla
+Buscá **Instagram Planner** en Spotlight (Mac) o en el menú Inicio (Windows). Si la instalaste desde el código, ese acceso se crea la primera vez que la app se abre. Si ya está abierta sin ventana, también sirve el ícono de la barra.
+
 ## Cerrar la app
 Usá el botón **Salir** (arriba a la derecha) o el ícono de la barra de menú. Si cerrás solo la ventana, la app sigue en segundo plano para publicar tus posts programados, y se apaga sola después de una hora sin uso.
 

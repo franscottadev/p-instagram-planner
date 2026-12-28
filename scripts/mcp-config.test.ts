@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addCodexServer, addJsonServer } from "./mcp-config.ts";
+import { addCodexServer, addJsonServer, shellArgs } from "./mcp-config.ts";
 
 const server = { command: "/a b/electron", args: ["/x/mcp/server.ts"], env: { PLANNER_HOME: "C:\\datos" } };
 
@@ -18,4 +18,9 @@ test("the Codex config replaces its own tables only, and is stable", () => {
   assert.match(out, /model = "m"[\s\S]*\[mcp_servers\.otro\][\s\S]*\[mcp_servers\.p\]/);
   assert.match(out, /PLANNER_HOME = "C:\\\\datos"/);
   assert.equal(addCodexServer(out, "p", server), out);
+});
+
+test("arguments are quoted only where the shell would split them", () => {
+  assert.deepEqual(shellArgs(["PLANNER_HOME=C:\\a\\Instagram Planner"], "win32"), ['"PLANNER_HOME=C:\\a\\Instagram Planner"']);
+  assert.deepEqual(shellArgs(["a b"], "darwin"), ["a b"]);
 });

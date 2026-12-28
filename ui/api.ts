@@ -8,7 +8,7 @@ export type AgentChange = { id: number; op: "create" | "edit" | "delete" | "move
 export type AgentSetup = { command: string; args: string[]; env: Record<string, string> };
 export type FileEntry = { name: string; type: "file" | "dir"; size?: number };
 
-export type Template = { id: string; name: string; description?: string; format?: "post" | "square" | "story"; width?: number; height?: number; fields?: Record<string, { type: "text" | "list" | "image"; required?: boolean; description?: string }>; version?: string; problem?: string };
+export type Template = { id: string; name: string; description?: string; format?: "post" | "square" | "story"; width?: number; height?: number; fields?: Record<string, { type: "text" | "list" | "image"; required?: boolean; description?: string }>; version?: string; problem?: string; factory?: boolean };
 export type ServiceStatus = { id: string; name: string; configured: boolean; missing: string[]; help: string };
 export type State = { configured: boolean; business: PlannerConfig["business"]; timezone: string; slots: string[]; publishEnabled: boolean; scheduler: { running: boolean; lastTick: string | null }; services: ServiceStatus[]; pending: number; cards: number; canQuit: boolean; wake: { supported: boolean; next: string | null }; update: { changes: string[] } | null; app: { hash: string; date: string; checkedAt: string | null; canCheck: boolean } | null };
 
@@ -51,7 +51,9 @@ export const api = {
     form.set("story", String(story));
     return call<{ path: string; type: "image" | "video"; w?: number; h?: number; fit?: { level: string; message: string | null } }>("/media", { method: "POST", form });
   },
-  templates: () => call<{ templates: Template[]; canRender: boolean }>("/templates"),
+  templates: () => call<{ templates: Template[]; examples: Template[]; canRender: boolean }>("/templates"),
+  addExample: (id: string) => call<{ ok: true }>(`/templates/examples/${id}/add`, { method: "POST" }),
+  removeTemplate: (id: string) => call<{ ok: true }>(`/templates/${id}/remove`, { method: "POST" }),
   agent: {
     pending: () => call<{ proposals: AgentProposal[]; changes: AgentChange[]; update: { ok: boolean; message: string; at: string } | null }>("/pending"),
     accept: (id: string, body: { when?: string } = {}) => call<Record<string, any>>(`/proposals/${id}/accept`, { method: "POST", body }),
