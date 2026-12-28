@@ -84,7 +84,7 @@ export function makeTemplates(ws: Workspace, readConfig: () => PlannerConfig) {
 
   const renderPage = (renderer: Renderer, t: Template, html: string) => renderer.render({ html, ...FORMATS[t.manifest.format], safeArea: t.manifest.format === "story" });
 
-  return { ids, load, parse, problems, page, renderPage, globalCss };
+  return { ids, load, parse, problems, page, renderPage, globalCss, brand };
 }
 
 /** Ids of the templates shipped with the app. */

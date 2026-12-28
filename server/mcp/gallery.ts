@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import type { Context, Hono } from "hono";
 import type { PlannerConfig } from "../../core/config.ts";
-import { FORMATS, TEMPLATE_ID_RE, previewData } from "../../core/template.ts";
+import { FORMATS, TEMPLATE_ID_RE, previewData, styleSummary } from "../../core/template.ts";
 import type { Renderer } from "../renderer.ts";
 import { GLOBAL_CSS, exampleIds, makeTemplates, readExample, type Template } from "./templates.ts";
 import type { Workspace } from "./workspace.ts";
@@ -41,7 +41,8 @@ export function mountGallery(app: Hono, d: { ws: Workspace; readConfig: () => Pl
     for (const id of own) mine.push({ ...(await describe(id, templates.load(id))), factory: factory.includes(id), own: d.ws.exists(`plantillas/${id}/propio.css`) });
     const examples = [];
     for (const id of factory) if (!own.includes(id)) examples.push(await describe(id, example(id)));
-    return c.json({ templates: mine, examples, canRender: !!d.renderer, globalStyle: d.ws.exists(GLOBAL_CSS) });
+    const css = templates.globalCss();
+    return c.json({ templates: mine, examples, canRender: !!d.renderer, globalStyle: d.ws.exists(GLOBAL_CSS), style: { ...styleSummary(templates.brand(), css), css } });
   });
 
   /** `key` names the cache file, so an example and the person's copy do not push each other out. */

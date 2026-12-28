@@ -69,3 +69,7 @@ header.top .quit { margin-left:auto; }
 @media (max-width:700px) { .tpl-one { grid-template-columns:1fr; } }
 
 footer.bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 16px; font-size: 13px; white-space: pre-line; }
+.swatches { display: flex; flex-wrap: wrap; gap: 20px; margin: 12px 0; }
+.swatches > div { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 96px; font-size: 13px; }
+.swatch { width: 56px; height: 56px; border-radius: 12px; border: 1px solid rgba(0,0,0,.15); }
+.swatch.font { display: flex; align-items: center; justify-content: center; font-size: 22px; }

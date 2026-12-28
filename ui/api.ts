@@ -1,3 +1,4 @@
+import type { StyleSummary } from "../core/template.ts";
 import type { PlannerConfig } from "../core/config.ts";
 import type { PostRow } from "../server/posts.ts";
 import type { NewPost } from "../core/post-core.ts";
@@ -51,7 +52,7 @@ export const api = {
     form.set("story", String(story));
     return call<{ path: string; type: "image" | "video"; w?: number; h?: number; fit?: { level: string; message: string | null } }>("/media", { method: "POST", form });
   },
-  templates: () => call<{ templates: Template[]; examples: Template[]; canRender: boolean; globalStyle: boolean }>("/templates"),
+  templates: () => call<{ templates: Template[]; examples: Template[]; canRender: boolean; globalStyle: boolean; style: StyleSummary & { css: string } }>("/templates"),
   removeGlobalStyle: () => call<{ ok: true }>("/styles/global/remove", { method: "POST" }),
   removeOwnStyle: (id: string) => call<{ ok: true }>(`/templates/${id}/own-style/remove`, { method: "POST" }),
   addExample: (id: string) => call<{ ok: true }>(`/templates/examples/${id}/add`, { method: "POST" }),

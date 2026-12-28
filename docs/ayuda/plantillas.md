@@ -8,6 +8,8 @@ Cuando pidas un cambio de fondo, tipografía o colores, tu agente te pregunta si
 - **En todas:** queda como estilo global. En **Plantillas** lo ves avisado y lo podés **Quitar**.
 - **Solo en una:** queda como estilo propio de esa plantilla y gana sobre el global.
 
+Arriba de **Plantillas**, «Tu estilo» muestra los colores y la tipografía que se usan hoy, cuáles vienen del estilo global y qué plantillas tienen estilo propio.
+
 Vale para las imágenes que se generen desde ese momento; las ya hechas no cambian.
 
 ## Las plantillas

@@ -99,6 +99,35 @@ export function styleProblems(css: string, file: string): string[] {
   return out;
 }
 
+export type StyleKey = "primary" | "accent" | "background" | "text" | "font";
+export type StyleSummary = { colors: Record<Exclude<StyleKey, "font">, string>; font: string; fromGlobal: StyleKey[]; other: boolean };
+const STYLE_VARS: Record<string, StyleKey> = { "--color-primary": "primary", "--color-accent": "accent", "--color-background": "background", "--color-text": "text", "--font": "font" };
+/** Only plain colours reach the screen: nothing from a stylesheet that could load something. */
+const COLOR_VALUE = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/]+\)|[a-z]+)$/i;
+
+/** The brand as the global style leaves it: what every template gets, in terms a person can read. */
+export function styleSummary(brand: Brand, global: string): StyleSummary {
+  const values: Record<StyleKey, string> = { ...brand.colors, font: brand.font };
+  const changed = new Set<StyleKey>();
+  let other = false;
+  const rest = global.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import\s+(url\([^)]*\)|"[^"]*"|'[^']*')[^;]*;/g, "").replace(/:root\s*\{([^}]*)\}/g, (_all, body: string) => {
+    for (const decl of body.split(";")) {
+      if (!decl.trim()) continue;
+      const at = decl.indexOf(":");
+      const key = STYLE_VARS[decl.slice(0, at).trim()];
+      let v = decl.slice(at + 1).replace(/!important/i, "").trim();
+      const ref = STYLE_VARS[/^var\(\s*(--[\w-]+)\s*\)$/.exec(v)?.[1] ?? ""];
+      if (ref) v = values[ref];
+      if (key === "font") v = v.split(",")[0].replace(/["']/g, "").trim();
+      if (key && v && (key === "font" || COLOR_VALUE.test(v))) { values[key] = v; changed.add(key); }
+      else other = true;
+    }
+    return "";
+  });
+  const { font, ...colors } = values;
+  return { colors, font, fromGlobal: [...changed], other: other || rest.trim() !== "" };
+}
+
 /** The words written into the template itself (not fields), so the content rules apply to them too. */
 export function fixedText(html: string, css: string): string {
   const inHtml = html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]*>/g, " ").replace(/\{\{[^}]*\}\}/g, " ");

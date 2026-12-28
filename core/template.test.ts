@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDocument, checkData, checkMarkup, fill, fixedText, sampleData, validateManifest, type Manifest, previewData } from "./template.ts";
+import { buildDocument, checkData, checkMarkup, fill, fixedText, sampleData, validateManifest, type Manifest, previewData, styleSummary } from "./template.ts";
 import { DEFAULT_BRAND } from "./brand.ts";
 
 const RULES = { showPrices: false, showDiscounts: false, showStock: false };
@@ -46,4 +46,16 @@ test("sample: kept for text fields, refused for anything else, and wins over the
   assert.deepEqual(previewData(ok.manifest), { titulo: "Hola" });
   assert.ok("errors" in validateManifest({ name: "A", format: "post", fields, sample: { foto: "x" } }));
   assert.ok("errors" in validateManifest({ name: "A", format: "post", fields, sample: { otro: "x" } }));
+});
+
+test("style summary: the global style over the brand, only plain values", () => {
+  assert.deepEqual(styleSummary(DEFAULT_BRAND, ""), { colors: DEFAULT_BRAND.colors, font: DEFAULT_BRAND.font, fromGlobal: [], other: false });
+  const s = styleSummary(DEFAULT_BRAND, `@import url("https://fonts.googleapis.com/css2?family=Lora:wght@400;700"); /* nota */ :root{--color-background:#10231c; --color-primary: var(--color-background); --font:"Lora",serif}`);
+  assert.equal(s.colors.primary, "#10231c");
+  assert.equal(s.font, "Lora");
+  assert.deepEqual(s.fromGlobal.sort(), ["background", "font", "primary"]);
+  assert.equal(s.other, false);
+  const odd = styleSummary(DEFAULT_BRAND, ":root{--color-text:url(x)} body{margin:0}");
+  assert.equal(odd.colors.text, DEFAULT_BRAND.colors.text);
+  assert.equal(odd.other, true);
 });
