@@ -38,7 +38,9 @@ export type Ctx = {
   /** Automatic resume: whether this install can do it and when the system will next open the app. */
   wake?(): { supported: boolean; next: string | null };
   /** A newer version of the app, when there is one (checked in the background). Only where the app can update itself. */
-  updates?: { available(): { changes: string[] } | null; start(): Promise<{ error?: string }> };
+  updates?: { available(): { changes: string[] } | null; check(): Promise<{ error?: string }>; start(): Promise<{ error?: string }> };
+  /** The installed version and when a newer one was last looked for. */
+  version?(): { hash: string; date: string; checkedAt: string | null } | null;
   /** The agent's side (MCP tools, working folder, cards). Absent in setups that do not provide it. */
   mcp?: McpCtx;
   now?: () => Date;
@@ -81,9 +83,16 @@ export function createApp(ctx: Ctx): Hono {
     return r.error ? c.json({ error: r.error }, 409) : c.json({ ok: true });
   });
 
+  app.post("/api/update/check", async (c) => {
+    if (!ctx.updates) return c.json({ error: "Desde acá no se puede buscar actualizaciones." }, 409);
+    const r = await ctx.updates.check();
+    return r.error ? c.json({ error: r.error }, 409) : c.json({ upToDate: !ctx.updates.available() });
+  });
+
   app.get("/api/state", (c) => {
+    const version = ctx.version?.() ?? null;
     const cfg = ctx.readConfig();
-    return c.json({ configured: ctx.isConfigured(), business: cfg.business, timezone: cfg.timezone, slots: cfg.slots, publishEnabled: publishEnabled(), scheduler: ctx.scheduler, services: servicesStatus(), pending: pendingCounts(ctx.db).scheduled + pendingCounts(ctx.db).publishing, canQuit: !!ctx.quit, cards: pendingCards(ctx.db), wake: ctx.wake?.() ?? { supported: false, next: null }, update: ctx.updates?.available() ?? null });
+    return c.json({ configured: ctx.isConfigured(), business: cfg.business, timezone: cfg.timezone, slots: cfg.slots, publishEnabled: publishEnabled(), scheduler: ctx.scheduler, services: servicesStatus(), pending: pendingCounts(ctx.db).scheduled + pendingCounts(ctx.db).publishing, canQuit: !!ctx.quit, cards: pendingCards(ctx.db), wake: ctx.wake?.() ?? { supported: false, next: null }, update: ctx.updates?.available() ?? null, app: version && { ...version, canCheck: !!ctx.updates } });
   });
 
   app.get("/api/config", (c) => c.json(ctx.readConfig()));

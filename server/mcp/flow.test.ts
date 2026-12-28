@@ -16,7 +16,7 @@ import type { RenderJob } from "../renderer.ts";
 const NOW = new Date("2026-12-17T12:00:00Z");
 process.env.PLANNER_MEDIA_DIR = mkdtempSync(join(tmpdir(), "flow-media-"));
 
-function setup(opts: { configured?: boolean; update?: McpCtx["update"] } = {}) {
+function setup(opts: { configured?: boolean; update?: McpCtx["update"]; updates?: Ctx["updates"]; version?: Ctx["version"] } = {}) {
   const base = mkdtempSync(join(tmpdir(), "flow-"));
   const root = join(base, "home");
   mkdirSync(root);
@@ -29,6 +29,7 @@ function setup(opts: { configured?: boolean; update?: McpCtx["update"] } = {}) {
   const ctx: Ctx = {
     db: openDb(":memory:"), port: 4358, helpDir: "docs/ayuda", isConfigured: () => configured, readConfig: () => DEFAULT_CONFIG, writeConfig() {},
     writeFiles: (f) => { written.push(f); configured = true; }, readAnswers: () => null, saveLogo: () => "x", host: () => null, scheduler: { running: false, lastTick: null }, now: () => NOW,
+    updates: opts.updates, version: opts.version,
     mcp: {
       ws, update: opts.update, previewDir: join(base, "previews"), loadCatalog: async () => ({ items: [], skipped: 0, source: "test" }),
       renderer: { render: async (job) => { jobs.push(job); return { jpeg: await sharp({ create: { width: job.width, height: job.height, channels: 3, background: "#336" } }).jpeg().toBuffer(), warnings: [] }; } },
@@ -186,5 +187,21 @@ test("without the desktop app there is nothing to update from here", async () =>
   assert.match((await t.tool("update_app")).content, /npm run update/);
   assert.equal((await t.req("/api/update", {})).status, 409);
   assert.equal((await t.json(t.req("/api/state"))).update, null);
+  t.done();
+});
+
+test("the footer gets the version; checking on demand reports what it found", async () => {
+  let found: { changes: string[] } | null = null;
+  let error = "";
+  const t = setup({
+    version: () => ({ hash: "abc1234", date: "2026-12-28", checkedAt: null }),
+    updates: { available: () => found, check: async () => (error ? { error } : {}), start: async () => ({}) },
+  });
+  assert.deepEqual((await t.json(t.req("/api/state"))).app, { hash: "abc1234", date: "2026-12-28", checkedAt: null, canCheck: true });
+  assert.equal((await t.json(t.req("/api/update/check", {}))).upToDate, true);
+  found = { changes: ["algo"] };
+  assert.equal((await t.json(t.req("/api/update/check", {}))).upToDate, false);
+  error = "sin red";
+  assert.equal((await t.req("/api/update/check", {})).status, 409);
   t.done();
 });

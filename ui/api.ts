@@ -10,7 +10,7 @@ export type FileEntry = { name: string; type: "file" | "dir"; size?: number };
 
 export type Template = { id: string; name: string; description?: string; format?: "post" | "square" | "story"; width?: number; height?: number; fields?: Record<string, { type: "text" | "list" | "image"; required?: boolean; description?: string }>; version?: string; problem?: string };
 export type ServiceStatus = { id: string; name: string; configured: boolean; missing: string[]; help: string };
-export type State = { configured: boolean; business: PlannerConfig["business"]; timezone: string; slots: string[]; publishEnabled: boolean; scheduler: { running: boolean; lastTick: string | null }; services: ServiceStatus[]; pending: number; cards: number; canQuit: boolean; wake: { supported: boolean; next: string | null }; update: { changes: string[] } | null };
+export type State = { configured: boolean; business: PlannerConfig["business"]; timezone: string; slots: string[]; publishEnabled: boolean; scheduler: { running: boolean; lastTick: string | null }; services: ServiceStatus[]; pending: number; cards: number; canQuit: boolean; wake: { supported: boolean; next: string | null }; update: { changes: string[] } | null; app: { hash: string; date: string; checkedAt: string | null; canCheck: boolean } | null };
 
 async function call<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const res = await fetch(`/api${path}`, {
@@ -30,6 +30,7 @@ export const api = {
     return s;
   },
   ping: () => call<{ ok: true }>("/ping", { method: "POST" }),
+  checkUpdate: () => call<{ upToDate: boolean }>("/update/check", { method: "POST" }),
   updateApp: () => call<{ ok: true }>("/update", { method: "POST" }),
   quit: (cancelWake = false) => call<{ ok: true; pending: number }>("/quit", { method: "POST", body: { cancelWake } }),
   config: () => call<PlannerConfig>("/config"),

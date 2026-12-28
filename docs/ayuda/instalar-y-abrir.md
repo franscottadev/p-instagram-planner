@@ -24,6 +24,8 @@ Cuando hay una versión nueva, la app muestra un aviso arriba con el botón **Ac
 
 La app se cierra, se actualiza y vuelve a abrir sola. Antes guarda una copia de tu configuración, plantillas y base en `backups/`, dentro de la carpeta de datos. Si algo falla, vuelve a la versión anterior. Después reiniciá tu agente.
 
+Abajo de todo ves tu versión y cuándo se buscó por última vez; con **Buscar actualizaciones** lo revisás en el momento.
+
 Si la instalaste con un archivo `.dmg` o `.exe`, descargá la versión nueva.
 
 ## Cerrar la app

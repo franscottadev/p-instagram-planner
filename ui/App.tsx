@@ -56,6 +56,7 @@ export function App() {
         <StatusBanner state={state} />
         {page === "nuevo" ? <Editor state={state} /> : page === "post" ? <Editor state={state} id={arg} /> : page === "pendientes" ? <Pending onChange={refresh} account={state.business} /> : page === "plantillas" ? <Templates id={arg} /> : page === "config" ? <Settings state={state} onChange={refresh} /> : page === "ayuda" ? <Help slug={arg} /> : <Agenda />}
       </main>
+      {state.app && <Footer app={state.app} onChecked={refresh} />}
       {asking && <QuitDialog pending={state.pending} canWake={state.wake.supported && state.publishEnabled} onCancel={() => setAsking(false)} onClosed={() => setClosed(true)} />}
     </>
   );
@@ -71,6 +72,25 @@ function UpdateBanner({ changes }: { changes: string[] }) {
       <details><summary>Qué cambia</summary><ul>{changes.slice(0, 10).map((c, i) => <li key={i}>{c}</li>)}</ul></details>
       {err && <div className="err">{err}</div>}
     </div>
+  );
+}
+
+function Footer({ app, onChecked }: { app: NonNullable<State["app"]>; onChecked(): void }) {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const check = () => {
+    setBusy(true); setMsg("");
+    api.checkUpdate().then((r) => setMsg(r.upToDate ? "Estás al día." : "Hay una versión nueva: mirá el aviso de arriba."))
+      .catch((e) => setMsg((e as Error).message))
+      .finally(() => { setBusy(false); onChecked(); });
+  };
+  const checked = app.checkedAt ? new Date(app.checkedAt).toLocaleString("es", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "pendiente";
+  return (
+    <footer className="bottom mute">
+      <span>Versión {app.hash} ({app.date.split("-").reverse().join("/")})</span>
+      {app.canCheck && <><span>Último chequeo: {checked}</span><button disabled={busy} onClick={check}>{busy ? "Buscando…" : "Buscar actualizaciones"}</button></>}
+      {msg && <span role="status">{msg}</span>}
+    </footer>
   );
 }
 

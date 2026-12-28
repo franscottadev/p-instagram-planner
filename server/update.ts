@@ -23,6 +23,15 @@ export const run: Run = (cmd, args, cwd) => new Promise((resolve, reject) => {
     (e, out, err) => (e ? reject(new Error(`${cmd} ${args.join(" ")}: ${(err || e.message).trim().split("\n").slice(-3).join(" ")}`)) : resolve(out.trim())));
 });
 
+/** Short hash and day of the installed version; null when it does not come from git. */
+export async function currentVersion(dir: string, sh: Run = run): Promise<{ hash: string; date: string } | null> {
+  if (!existsSync(join(dir, ".git"))) return null;
+  try {
+    const [hash, date] = (await sh("git", ["log", "-1", "--format=%h %cs"], dir)).split(" ");
+    return { hash, date };
+  } catch { return null; }
+}
+
 /** What an update would bring, or why this installation cannot be updated. Changes nothing but git's remote refs. */
 export async function checkUpdate(dir: string, sh: Run = run): Promise<Check> {
   if (!existsSync(join(dir, ".git"))) return { error: "Esta instalación no viene de git: para actualizar, descargá la versión nueva." };

@@ -19,7 +19,7 @@ import { APP_DIR, DATA_DIR, DB_FILE, ENV_PATH, HOME_DIR, appPath, configPath, ho
 import { Workspace } from "./mcp/workspace.ts";
 import { electronRenderer, showInApp } from "./renderer.ts";
 import { agentSetup } from "./agent-setup.ts";
-import { checkUpdate, isUpdating, lastResult, lock, toolPath } from "./update.ts";
+import { checkUpdate, currentVersion, isUpdating, lastResult, lock, toolPath } from "./update.ts";
 import { loadCatalog } from "../adapters/catalog/index.ts";
 
 // Keys saved from the Configuración screen live in .env; load them here so every way of starting the server sees them.
@@ -50,10 +50,16 @@ const RUNTIME_FILE = homePath("runtime.json"); // how the MCP bridge finds the r
 // Only under the desktop shell (it can be closed and opened again); `npm start` users run «npm run update».
 const DESKTOP = electronRenderer() !== null;
 let newVersion: { changes: string[] } | null = null;
+let checkedAt: string | null = null; // last check that reached the published repo
+let version: { hash: string; date: string } | null = null;
+void currentVersion(APP_DIR).then((v) => { version = v; });
 /** Looks for a newer version. Without network or git it stays quiet. */
 async function lookForUpdate() {
   const c = await checkUpdate(APP_DIR);
-  if (!("error" in c)) newVersion = c.changes.length ? { changes: c.changes } : null;
+  if (!("error" in c)) {
+    newVersion = c.changes.length ? { changes: c.changes } : null;
+    checkedAt = new Date().toISOString();
+  }
   return c;
 }
 if (DESKTOP) { void lookForUpdate(); setInterval(() => void lookForUpdate(), 24 * 60 * 60_000).unref(); }
@@ -86,7 +92,9 @@ const ctx: Ctx = {
     showPending: () => showInApp("/pendientes"),
     update: DESKTOP ? { check: lookForUpdate, start: startUpdate, last: () => lastResult(HOME_DIR) } : undefined,
   },
+  version: () => (version ? { ...version, checkedAt } : null),
   updates: DESKTOP ? {
+    check: async () => { const c = await lookForUpdate(); return "error" in c ? { error: c.error } : {}; },
     available: () => newVersion,
     start: async () => {
       const c = await lookForUpdate();

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { applyUpdate, backup, checkUpdate, isUpdating, lock, run, unlock, type Run } from "./update.ts";
+import { applyUpdate, backup, checkUpdate, currentVersion, isUpdating, lock, run, unlock, type Run } from "./update.ts";
 
 const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd, stdio: "pipe" }).toString().trim();
 
@@ -88,4 +88,12 @@ test("only the last three copies are kept; a dead updater's lock does not count"
   assert.ok(!isUpdating(t.home));
   unlock(t.home);
   assert.ok(!isUpdating(t.home));
+});
+
+test("the installed version is its hash and day", async () => {
+  const t = setup();
+  const v = await currentVersion(t.app);
+  assert.match(v!.hash, /^[0-9a-f]{7,}$/);
+  assert.match(v!.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(await currentVersion(t.home), null);
 });
